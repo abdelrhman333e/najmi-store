@@ -28,8 +28,18 @@
         <a href="#offers" data-i18n="nav.offers">العروض</a>
         <a href="#about" data-i18n="nav.about">عن المتجر</a>
         <a href="#contact" data-i18n="nav.contact">تواصل معنا</a>
+        <a href="#profile" data-i18n="nav.profile">حسابي</a>
       </nav>
       <div class="tools">
+        <button id="cart-open" class="chip utility-btn" type="button" aria-label="السلة">
+          <svg class="utility-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+          <span class="utility-label" data-i18n="cart.title">السلة</span>
+          <span id="cart-count" class="count-badge" aria-live="polite">0</span>
+        </button>
+        <a id="profile-link" href="#profile" class="chip utility-btn profile-link" aria-label="الملف الشخصي">
+          <svg class="utility-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
+          <span class="utility-label" data-i18n="nav.profile">حسابي</span>
+        </a>
         <button id="lang" class="chip" type="button" aria-label="تغيير اللغة">EN</button>
         <button id="theme" class="chip icon-btn" type="button" aria-label="تبديل الوضع">
           <span class="ico ico-moon" aria-hidden="true"></span>
@@ -128,7 +138,10 @@
       </header>
       <div class="contact">
         <a class="contact-main" id="contact-wa" href="#" target="_blank" rel="noopener">
-          <span class="ico ico-wa" aria-hidden="true"></span>
+          <span class="contact-main-icons" aria-hidden="true">
+            <span class="ico ico-wa"></span>
+            <svg class="contact-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg>
+          </span>
           <span>
             <strong dir="ltr">01027339331</strong>
             <small data-i18n="contact.wa">راسلنا على واتساب</small>
@@ -152,6 +165,37 @@
         </a>
       </div>
     </section>
+
+    <section id="profile-view" class="profile-view" hidden aria-labelledby="profile-title">
+      <div class="profile-head">
+        <div>
+          <p class="eyebrow" data-i18n="profile.eyebrow">مساحتك الخاصة</p>
+          <h1 id="profile-title" data-i18n="profile.title">ملفي الشخصي</h1>
+          <p class="profile-note" data-i18n="profile.note">بياناتك محفوظة على هذا الجهاز فقط.</p>
+        </div>
+        <a class="btn btn-ghost" href="#products" data-i18n="profile.back">العودة للتسوق</a>
+      </div>
+      <div class="profile-grid">
+        <section class="profile-panel" aria-labelledby="favorites-title">
+          <header><h2 id="favorites-title" data-i18n="profile.favorites">المفضلة</h2><button class="text-action" type="button" data-clear="favorites" data-i18n="clear">مسح الكل</button></header>
+          <div id="profile-favorites" class="profile-items"></div>
+        </section>
+        <section class="profile-panel" aria-labelledby="saved-title">
+          <header><h2 id="saved-title" data-i18n="profile.saved">محفوظة لوقت لاحق</h2><button class="text-action" type="button" data-clear="saved" data-i18n="clear">مسح الكل</button></header>
+          <div id="profile-saved" class="profile-items"></div>
+        </section>
+        <section class="profile-panel" aria-labelledby="cart-title-profile">
+          <header><h2 id="cart-title-profile" data-i18n="cart.title">السلة</h2><button class="text-action" type="button" data-clear="cart" data-i18n="clear">مسح الكل</button></header>
+          <div id="profile-cart" class="profile-items"></div>
+          <div class="profile-total"><span data-i18n="cart.total">الإجمالي</span><strong id="profile-cart-total"></strong></div>
+          <button id="profile-checkout" class="btn btn-primary checkout-btn" type="button" data-i18n="checkout">اطلب عبر واتساب</button>
+        </section>
+        <section class="profile-panel" aria-labelledby="orders-title">
+          <header><h2 id="orders-title" data-i18n="profile.orders">الطلبات السابقة</h2><button class="text-action" type="button" data-clear="orders" data-i18n="clear">مسح الكل</button></header>
+          <div id="profile-orders" class="profile-items"></div>
+        </section>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -162,9 +206,17 @@
     </p>
   </footer>
 
-  <a class="fab" id="fab" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
-    <span class="ico ico-wa" aria-hidden="true"></span>
-  </a>
+  <button class="fab" id="fab" type="button" aria-label="فتح سلة التسوق">
+    <svg class="fab-cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+    <span id="fab-count" class="fab-count" aria-live="polite" hidden>0</span>
+  </button>
+
+  <dialog id="cart-dialog" class="cart-dialog" aria-labelledby="cart-dialog-title">
+    <div class="cart-dialog-head"><h2 id="cart-dialog-title" data-i18n="cart.title">السلة</h2><button id="cart-close" class="chip" type="button" data-i18n="close">إغلاق</button></div>
+    <div id="cart-items" class="cart-items"></div>
+    <div class="cart-summary"><span data-i18n="cart.total">الإجمالي</span><strong id="cart-total"></strong></div>
+    <div class="cart-dialog-actions"><button id="cart-clear" class="btn btn-ghost" type="button" data-i18n="cart.clear">إفراغ السلة</button><button id="cart-checkout" class="btn btn-primary" type="button" data-i18n="checkout">اطلب عبر واتساب</button></div>
+  </dialog>
 
   <dialog id="dlg" aria-labelledby="dlg-name">
     <div class="dlg-art noimg-host"><img id="dlg-img" alt=""></div>
@@ -172,11 +224,16 @@
       <h3 id="dlg-name"></h3>
       <p id="dlg-desc"></p>
       <p class="dlg-price"><strong>225</strong> <span data-i18n="cur">جنيه</span> <s>250</s></p>
+      <div class="variant-fields">
+        <label for="dlg-color" data-i18n="select.color">اللون</label>
+        <select id="dlg-color"></select>
+        <label for="dlg-size" data-i18n="select.size">المقاس</label>
+        <select id="dlg-size" required></select>
+      </div>
       <div class="dlg-actions">
-        <a id="dlg-order" class="btn btn-primary" href="#" target="_blank" rel="noopener">
-          <span class="ico ico-wa" aria-hidden="true"></span>
-          <span data-i18n="cta.order">اطلب على واتساب</span>
-        </a>
+        <button id="dlg-add" class="btn btn-primary" type="button" data-i18n="cart.add">أضف للسلة</button>
+        <button id="dlg-favorite" class="btn btn-ghost favorite-toggle" type="button" aria-pressed="false" data-i18n="favorite.add">أضف للمفضلة</button>
+        <button id="dlg-save" class="btn btn-ghost" type="button" data-i18n="save.later">احفظ لوقت لاحق</button>
         <button id="dlg-close" class="btn btn-ghost" type="button" data-i18n="close">إغلاق</button>
       </div>
     </div>
