@@ -90,7 +90,7 @@
       'profile.orders.empty': 'لا توجد طلبات سابقة بعد.', 'profile.empty': 'لا توجد عناصر هنا بعد.', 'order.date': 'التاريخ', 'order.remove': 'إزالة هذا الطلب',
       'select.color': 'اللون', 'select.size': 'المقاس', 'size.choose': 'اختر المقاس', 'aria.cart': 'فتح سلة التسوق', 'size.required': 'اختر المقاس أولاً.',
       aria: { swatches: 'اختر اللون', lang: 'Switch to English', theme: 'تبديل الوضع', menu: 'القائمة' },
-      msgProduct: (n, price) => `أهلاً نجمي ستور، عايز أطلب ${n} بسعر ${price} جنيه.\nالمقاس: `,
+      msgProduct: (n, price, color, size, details) => `أهلاً نجمي ستور، عايز أطلب ${n} بسعر ${price} جنيه.\nاللون: ${color}\nالمقاس: ${size || 'هحدده معاكم'}\nالخامة: ${details}`,
       msgSize: (n) => `أهلاً نجمي ستور، ممكن تساعدوني أختار المقاس المناسب لـ ${n}؟`,
       msgOffer: (price) => `أهلاً نجمي ستور، عايز عرض الـ 5 بناطيل بـ ${price} جنيه.\nالألوان والمقاسات: `,
       msgGeneral: 'أهلاً نجمي ستور، عندي استفسار.', langBtn: 'EN'
@@ -147,7 +147,7 @@
       'profile.orders.empty': 'No previous orders yet.', 'profile.empty': 'Nothing here yet.', 'order.date': 'Date', 'order.remove': 'Remove this order',
       'select.color': 'Color', 'select.size': 'Size', 'size.choose': 'Choose a size', 'aria.cart': 'Open shopping cart', 'size.required': 'Choose a size first.',
       aria: { swatches: 'Choose a colour', lang: 'Switch to Arabic', theme: 'Toggle theme', menu: 'Menu' },
-      msgProduct: (n, price) => `Hi Najmi Store, I'd like to order the ${n} (${price} EGP).\nSize: `,
+      msgProduct: (n, price, color, size, details) => `Hi Najmi Store, I'd like to order the ${n} (${price} EGP).\nColour: ${color}\nSize: ${size || 'I will confirm with you'}\nFabric: ${details}`,
       msgSize: (n) => `Hi Najmi Store, can you help me choose the right size for the ${n}?`,
       msgOffer: (price) => `Hi Najmi Store, I'd like the 5 trousers for ${price} EGP offer.\nColours and sizes: `,
       msgGeneral: 'Hi Najmi Store, I have a question.', langBtn: 'AR'
@@ -215,7 +215,7 @@
   const productColor = (product) => product.color[lang];
   const hasDiscount = (product) => product.originalPrice > product.price;
   const itemPrice = (item) => Number.isFinite(item.unitPrice) ? item.unitPrice : (productFor(item.productId) || { price: 0 }).price;
-  const productOrderMessage = (product) => I18N[lang].msgProduct(productName(product), product.price);
+  const productOrderMessage = (product, size = '') => I18N[lang].msgProduct(productName(product), product.price, productColor(product), size, DETAILS[lang]);
   const sizeOptions = (selected = '', sizes = SIZES) => `<option value="" disabled ${selected ? '' : 'selected'}>${t('size.choose')}</option>${sizes.map((size) => `<option value="${size}" ${selected === size ? 'selected' : ''}>${size}</option>`).join('')}`;
   const announce = (message) => {
     let notice = $('#store-notice');
@@ -441,7 +441,7 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
               <span>${t('card.details')}</span>
             </button>
-            <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${waLink(productOrderMessage(product))}"><span class="ico ico-wa" aria-hidden="true"></span>${t('card.order')}</a>
+            <a class="btn btn-ghost btn-sm" data-wa-order="${product.id}" target="_blank" rel="noopener" href="${waLink(productOrderMessage(product))}"><span class="ico ico-wa" aria-hidden="true"></span>${t('card.order')}</a>
           </div>
         </div>`;
       const image = $('img', card);
@@ -458,6 +458,20 @@
           return;
         }
         addToCart(product, sizeSelect.value);
+      });
+      const orderLink = $('[data-wa-order]', card);
+      const sizeField = $('[data-size]', card);
+      // يحدّث رابط واتساب بالمقاس المختار (يدعم الضغط المطوّل/فتح في تبويب جديد).
+      const syncOrderLink = () => { orderLink.href = waLink(productOrderMessage(product, sizeField.value)); };
+      sizeField.addEventListener('change', syncOrderLink);
+      orderLink.addEventListener('click', (event) => {
+        if (!sizeField.value) {
+          event.preventDefault();
+          sizeField.focus();
+          announce(t('size.required'));
+          return;
+        }
+        syncOrderLink();
       });
       $('[data-details]', card).addEventListener('click', () => openDialog(product));
       $('.card-art', card).addEventListener('click', () => openDialog(product));
