@@ -16,7 +16,7 @@
 </head>
 <body>
   <a class="skip" href="#products" data-i18n="skip">تخطي إلى المنتجات</a>
-
+  <!-- رأس المتجر: روابط الأقسام والسلة والملف الشخصي ومفاتيح اللغة والمظهر. -->
   <header class="site-header" id="header">
     <div class="bar">
       <a class="brand" href="#top" aria-label="Najmi Store">
@@ -24,10 +24,13 @@
         <span data-i18n="brand">نجمي ستور</span>
       </a>
       <nav id="nav" aria-label="القائمة الرئيسية">
-         <a href="#about" data-i18n="nav.about">عن المتجر</a>
-           <a href="#offers" data-i18n="nav.offers">العروض</a>
+        <a href="#"data-i18n="nav.home">الرئيسية</a>
+        <a href="#about" data-i18n="nav.about">عني </a>
+        <a href="#offers" data-i18n="nav.offers">العروض</a>
         <a href="#products" data-i18n="nav.products">المنتجات</a>
-        <a href="#contact" data-i18n="nav.contact">تواصل معنا</a>
+        <a href="#delivery" data-i18n="nav.delivery">التوصيل</a>
+        <a href="#reviews" data-i18n="nav.reviews">آراء </a>
+        <a href="#contact" data-i18n="nav.contact">التواصل </a>
       </nav>
       <div class="tools">
         <button id="cart-open" class="chip utility-btn" type="button" aria-label="السلة">
@@ -52,15 +55,15 @@
   </header>
 
   <main>
-    <!-- Hero -->
+    <!-- قسم البداية: يتغير السعر تلقائيًا مع المنتج المختار في واجهة العرض. -->
     <section class="hero" id="top">
       <div class="hero-copy">
-        <h1 data-i18n="hero.title">بناطيل قطن شبابية بـ 225 جنيه</h1>
+        <h1 id="hero-title" data-i18n="hero.title">بناطيل قطن شبابية بـ 225 جنيه</h1>
         <p class="lead" data-i18n="hero.lead">اختر اللون واطلب مباشرة على واتساب. توصيل سريع داخل مصر.</p>
         <p class="price-line">
-          <strong>225</strong>
+          <strong id="hero-price">225</strong>
           <span data-i18n="cur">جنيه</span>
-          <s>250</s>
+          <s id="hero-original-price" hidden>225</s>
         </p>
         <div class="actions">
           <a id="hero-order" class="btn btn-primary" href="#" target="_blank" rel="noopener">
@@ -81,7 +84,7 @@
         </div>
       </div>
     </section>
-    <!-- About -->
+    <!-- قسم التعريف بالمتجر ومميزاته. -->
     <section class="block" id="about" aria-labelledby="h-about">
       <header class="block-head">
         <h2 id="h-about" data-i18n="about.title">عن نجمي ستور</h2>
@@ -95,7 +98,7 @@
       </ul>
     </section>
 
-    <!-- Offers -->
+    <!-- قسم العروض الثابتة، ويمكن تعديل أسعار الباقات من script.js. -->
     <section class="block" id="offers" aria-labelledby="h-offers">
       <header class="block-head">
         <h2 id="h-offers" data-i18n="offers.title">العروض</h2>
@@ -103,14 +106,14 @@
       <div class="offers">
         <article class="offer">
           <h3 data-i18n="offers.one.title">بنطلون واحد</h3>
-          <p class="offer-price"><strong>225</strong> <span data-i18n="cur">جنيه</span> <s>250</s></p>
+          <p class="offer-price"><strong id="offer-one-price">225</strong> <span data-i18n="cur">جنيه</span> <s id="offer-one-original-price" hidden>225</s></p>
           <p class="offer-note" data-i18n="offers.one.note">خصم 10% على السعر الأصلي.</p>
           <a class="btn btn-ghost" href="#products" data-i18n="offers.one.cta">اختر طقمك</a>
         </article>
         <article class="offer offer-best">
           <h3 data-i18n="offers.five.title">5 بناطيل</h3>
-          <p class="offer-price"><strong>1000</strong> <span data-i18n="cur">جنيه</span> <s>1125</s></p>
-          <p class="offer-note" data-i18n="offers.five.note">يعني البنطلون بـ 200 جنيه. وفّر 125 جنيه.</p>
+          <p class="offer-price"><strong id="offer-five-price">1000</strong> <span data-i18n="cur">جنيه</span> <s id="offer-five-original-price">1125</s></p>
+          <p id="offers-five-note" class="offer-note" data-i18n="offers.five.note">5 بناطيل بـ 1000 جنيه. وفّر 125 جنيه.</p>
           <a id="offer-order" class="btn btn-light" href="#" target="_blank" rel="noopener">
             <span class="ico ico-wa" aria-hidden="true"></span>
             <span data-i18n="offers.five.cta">اطلب العرض</span>
@@ -120,16 +123,83 @@
     </section>
 
 
-    <!-- Products -->
+    <!-- قسم المنتجات: بيانات كل لون ومقاس وسعر مستقلة في مصفوفة PRODUCTS داخل script.js. -->
     <section class="block" id="products" aria-labelledby="h-products">
       <header class="block-head">
         <h2 id="h-products" data-i18n="products.title">منتجاتنا</h2>
-        <p data-i18n="products.sub">أربعة ألوان بنفس الخامة ونفس السعر. اضغط على أي بنطلون لتشوف التفاصيل.</p>
+        <p data-i18n="products.sub">خمسة ألوان؛ تفاصيل اللون والمقاس والسعر موضحة في كل منتج.</p>
       </header>
+      <div class="product-tools" aria-label="Product filters">
+        <label class="product-search">
+          <span data-i18n="products.search">ابحث عن منتج</span>
+          <input id="product-search" type="search" data-i18n-placeholder="products.search.placeholder" placeholder="اكتب اسم اللون أو المنتج">
+        </label>
+        <label>
+          <span data-i18n="products.filter.color">اللون</span>
+          <select id="filter-color" aria-label="Filter by colour"></select>
+        </label>
+        <label>
+          <span data-i18n="products.filter.size">المقاس المتاح</span>
+          <select id="filter-size" aria-label="Filter by size"></select>
+        </label>
+        <button id="filters-clear" class="btn btn-ghost btn-sm" type="button" data-i18n="products.filter.clear">مسح الفلاتر</button>
+      </div>
       <div class="grid" id="grid"></div>
+      <p id="products-empty" class="empty-state" hidden data-i18n="products.filter.empty">لا توجد منتجات مطابقة لاختياراتك.</p>
     </section>
 
-    <!-- Contact -->
+    <!-- أسعار الشحن التجريبية وسياسة الاستبدال والاسترجاع: راجع النصوص والبيانات قبل النشر. -->
+    <section class="block" id="delivery" aria-labelledby="h-delivery">
+      <header class="block-head">
+        <h2 id="h-delivery" data-i18n="delivery.title">التوصيل والاستبدال والاسترجاع</h2>
+        <p data-i18n="delivery.sub">اختر محافظتك لمعاينة تكلفة التوصيل التجريبية.</p>
+      </header>
+      <div class="delivery-grid">
+        <article class="delivery-card delivery-estimator">
+          <h3 data-i18n="delivery.governorate">المحافظة</h3>
+          <label class="visually-hidden" for="shipping-governorate" data-i18n="delivery.governorate">المحافظة</label>
+          <select id="shipping-governorate" class="card-size"></select>
+          <p id="shipping-result" class="shipping-result" aria-live="polite"></p>
+        </article>
+        <article class="delivery-card policy-card">
+          <span class="policy-icon" aria-hidden="true">↺</span>
+          <h3 data-i18n="delivery.policy.title">الاستبدال والاسترجاع</h3>
+          <ul class="policy-terms">
+            <li data-i18n="delivery.policy.demo">الاسترجاع متاح خلال 14 يومًا من تاريخ الشراء، والاستبدال متاح خلال 30 يومًا من تاريخ الشراء. يمكن الاستبدال بمنتج بنفس السعر، أو دفع فرق السعر إذا كان المنتج البديل أغلى.</li>
+            <li data-i18n="delivery.policy.shipping">رسوم توصيل الطلب الأصلي على العميل. عند الاستبدال يتحمل العميل رسوم توصيل المنتج البديل مرة أخرى، وعند الاسترجاع يتحمل رسوم شحن إرجاع المنتج. لا تُرد رسوم توصيل الطلب الأصلي.</li>
+          </ul>
+          <small data-i18n="delivery.policy.hint">تُحتسب المدد من تاريخ الشراء. تواصل معنا لترتيب طلب الاستبدال أو الاسترجاع.</small>
+        </article>
+      </div>
+    </section>
+
+    <!-- الآراء التالية أمثلة خيالية للعرض فقط، ويجب استبدالها بآراء حقيقية عند توفرها. -->
+    <section class="block" id="reviews" aria-labelledby="h-reviews">
+      <header class="block-head">
+        <h2 id="h-reviews" data-i18n="reviews.title">آراء العملاء</h2>
+        <p data-i18n="reviews.sub">الآراء النموذجية معلمة بوضوح إلى أن تتوفر آراء حقيقية.</p>
+      </header>
+      <p class="demo-review-warning" data-i18n="reviews.demo">تنبيه: الآراء التالية تجريبية وغير حقيقية، وهي للعرض فقط.</p>
+      <div class="reviews-grid">
+        <article class="review-card">
+          <span class="review-stars" aria-hidden="true">★★★★★</span>
+          <blockquote data-i18n="reviews.one.quote">التصميم شكله جميل، ومتحمس أشوفه على الطبيعة.</blockquote>
+          <p class="review-author" data-i18n="reviews.one.name">رأي تجريبي 1 — ليس عميلًا حقيقيًا</p>
+        </article>
+        <article class="review-card">
+          <span class="review-stars" aria-hidden="true">★★★★★</span>
+          <blockquote data-i18n="reviews.two.quote">اختيار اللون والمقاس من المتجر كان سهلًا.</blockquote>
+          <p class="review-author" data-i18n="reviews.two.name">رأي تجريبي 2 — ليس عميلًا حقيقيًا</p>
+        </article>
+        <article class="review-card">
+          <span class="review-stars" aria-hidden="true">★★★★★</span>
+          <blockquote data-i18n="reviews.three.quote">التجربة المعروضة هنا مثال مؤقت إلى أن تُضاف آراء حقيقية.</blockquote>
+          <p class="review-author" data-i18n="reviews.three.name">رأي تجريبي 3 — ليس عميلًا حقيقيًا</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- قسم التواصل ووسائل الاتصال الحالية. -->
     <section class="block" id="contact" aria-labelledby="h-contact">
       <header class="block-head">
         <h2 id="h-contact" data-i18n="contact.title">تواصل معنا</h2>
@@ -164,7 +234,7 @@
         </a>
       </div>
     </section>
-
+ <!--حسابي-->
     <section id="profile-view" class="profile-view" hidden aria-labelledby="profile-title">
       <div class="profile-head">
         <div>
@@ -213,6 +283,14 @@
   <dialog id="cart-dialog" class="cart-dialog" aria-labelledby="cart-dialog-title">
     <div class="cart-dialog-head"><h2 id="cart-dialog-title" data-i18n="cart.title">السلة</h2><button id="cart-close" class="chip" type="button" data-i18n="close">إغلاق</button></div>
     <div id="cart-items" class="cart-items"></div>
+    <!-- اقتراح باقة الخمسة داخل السلة، وسعر الباقة معرف في أعلى script.js. -->
+    <aside id="cart-bundle" class="cart-bundle" hidden>
+      <div>
+        <h3 data-i18n="cart.bundle.title">قد يناسبك عرض الـ 5 بناطيل</h3>
+        <p id="cart-bundle-note" data-i18n="cart.bundle.note">5 بناطيل بـ 1000 جنيه بدل 1125 — وفّر 125 جنيه. العرض منفصل عن إجمالي سلتك.</p>
+      </div>
+      <a class="btn btn-light" href="#offers" id="cart-bundle-link" data-i18n="cart.bundle.cta">شاهد العرض</a>
+    </aside>
     <div class="cart-summary"><span data-i18n="cart.total">الإجمالي</span><strong id="cart-total"></strong></div>
     <div class="cart-dialog-actions"><button id="cart-clear" class="btn btn-ghost" type="button" data-i18n="cart.clear">إفراغ السلة</button><button id="cart-checkout" class="btn btn-primary" type="button" data-i18n="checkout">اطلب عبر واتساب</button></div>
   </dialog>
@@ -225,12 +303,16 @@
         <button id="dlg-close" class="dlg-close" type="button" aria-label="إغلاق">×</button>
       </header>
       <p id="dlg-desc"></p>
-      <p class="dlg-price"><strong>225</strong> <span data-i18n="cur">جنيه</span> <s>250</s></p>
+      <p class="dlg-price"><strong id="dlg-price">225</strong> <span data-i18n="cur">جنيه</span> <s id="dlg-original-price" hidden>225</s></p>
       <div class="variant-fields">
         <label for="dlg-color" data-i18n="select.color">اللون</label>
         <select id="dlg-color"></select>
         <label for="dlg-size" data-i18n="select.size">المقاس</label>
         <select id="dlg-size" required></select>
+      </div>
+      <div class="size-guidance">
+        <p data-i18n="size.help">المقاسات قد تختلف من موديل لآخر؛ اسألنا قبل الطلب.</p>
+        <a id="dlg-size-help" target="_blank" rel="noopener" data-i18n="size.guide">اسأل عن المقاس على واتساب</a>
       </div>
       <div class="dlg-actions">
         <button id="dlg-add" class="btn btn-primary" type="button" data-i18n="cart.add">أضف للسلة</button>
