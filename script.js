@@ -186,6 +186,29 @@
   });
 
   const dlg = $('#dlg');
+  let dialogScrollX = 0;
+  let dialogScrollY = 0;
+  let previousCartCount;
+  function lockPageScroll() {
+    document.body.style.position = 'fixed';
+    document.body.style.top = `${-dialogScrollY}px`;
+    document.body.style.left = '0';
+    document.body.style.right = '0';
+    document.body.style.width = '100%';
+  }
+  function restoreDialogScroll() {
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.left = '';
+    document.body.style.right = '';
+    document.body.style.width = '';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const previousScrollBehavior = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      window.scrollTo(dialogScrollX, dialogScrollY);
+      document.documentElement.style.scrollBehavior = previousScrollBehavior;
+    }));
+  }
   function syncFavoriteButton(button, productId) {
     const isFavorite = favorites.includes(productId);
     button.setAttribute('aria-pressed', String(isFavorite));
@@ -275,8 +298,12 @@
     $('#dlg-size').value = previousSize;
     syncFavoriteButton($('#dlg-favorite'), product.id);
     syncSavedButton($('#dlg-save'), product.id);
-    if (!dlg.open) dlg.showModal();
-    document.body.style.overflow = 'hidden';
+    if (!dlg.open) {
+      dialogScrollX = window.scrollX;
+      dialogScrollY = window.scrollY;
+      dlg.showModal();
+      lockPageScroll();
+    }
   }
   function selectedVariant() {
     return productFor($('#dlg-color').value) || activeProduct;
@@ -495,6 +522,14 @@
     $('#fab-count').textContent = String(count);
     $('#fab-count').hidden = count === 0;
     $('#fab').setAttribute('aria-label', `${t('aria.cart')}: ${count}`);
+    if (previousCartCount !== undefined && count !== previousCartCount) {
+      [$('#cart-count'), $('#fab-count')].forEach((badge) => {
+        badge.classList.remove('count-pop');
+        void badge.offsetWidth;
+        badge.classList.add('count-pop');
+      });
+    }
+    previousCartCount = count;
     renderCartItems($('#cart-items'));
     renderCartItems($('#profile-cart'), true);
     $('#cart-total').textContent = `${cartTotal()} ${t('cur')}`;
@@ -546,6 +581,7 @@
     $('#theme').setAttribute('aria-label', aria.theme);
     $('#menu').setAttribute('aria-label', aria.menu);
     $('#profile-link').setAttribute('aria-label', lang === 'ar' ? 'الملف الشخصي' : 'Profile');
+    $('#dlg-close').setAttribute('aria-label', t('close'));
     $('#swatches').setAttribute('aria-label', aria.swatches);
     $('#dlg-size').innerHTML = sizeOptions($('#dlg-size').value);
     $('#offer-order').href = waLink(I18N[lang].msgOffer);
@@ -625,7 +661,7 @@
     $('#dlg-desc').textContent = `${product.blurb[lang]} ${DETAILS[lang]}`;
     syncFavoriteButton($('#dlg-favorite'), product.id);
   });
-  dlg.addEventListener('close', () => { document.body.style.overflow = ''; });
+  dlg.addEventListener('close', restoreDialogScroll);
   dlg.addEventListener('click', (event) => { if (event.target === dlg) dlg.close(); });
   $('#dlg-close').addEventListener('click', () => dlg.close());
   $('#cart-dialog').addEventListener('click', (event) => { if (event.target === $('#cart-dialog')) $('#cart-dialog').close(); });

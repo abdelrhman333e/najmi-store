@@ -24,11 +24,10 @@
         <span data-i18n="brand">نجمي ستور</span>
       </a>
       <nav id="nav" aria-label="القائمة الرئيسية">
+         <a href="#about" data-i18n="nav.about">عن المتجر</a>
+           <a href="#offers" data-i18n="nav.offers">العروض</a>
         <a href="#products" data-i18n="nav.products">المنتجات</a>
-        <a href="#offers" data-i18n="nav.offers">العروض</a>
-        <a href="#about" data-i18n="nav.about">عن المتجر</a>
         <a href="#contact" data-i18n="nav.contact">تواصل معنا</a>
-        <a href="#profile" data-i18n="nav.profile">حسابي</a>
       </nav>
       <div class="tools">
         <button id="cart-open" class="chip utility-btn" type="button" aria-label="السلة">
@@ -82,14 +81,18 @@
         </div>
       </div>
     </section>
-
-    <!-- Products -->
-    <section class="block" id="products" aria-labelledby="h-products">
+    <!-- About -->
+    <section class="block" id="about" aria-labelledby="h-about">
       <header class="block-head">
-        <h2 id="h-products" data-i18n="products.title">منتجاتنا</h2>
-        <p data-i18n="products.sub">أربعة ألوان بنفس الخامة ونفس السعر. اضغط على أي بنطلون لتشوف التفاصيل.</p>
+        <h2 id="h-about" data-i18n="about.title">عن نجمي ستور</h2>
+        <p data-i18n="about.sub">نوفر ملابس بجودة عالية وأسعار مناسبة، ونتابع معك الطلب لحد ما يوصل.</p>
       </header>
-      <div class="grid" id="grid"></div>
+      <ul class="points">
+        <li data-i18n="about.p1">منتجات أصلية 100%</li>
+        <li data-i18n="about.p2">ضمان استرجاع الأموال</li>
+        <li data-i18n="about.p3">توصيل سريع وآمن</li>
+        <li data-i18n="about.p4">خدمة عملاء ممتازة</li>
+      </ul>
     </section>
 
     <!-- Offers -->
@@ -102,7 +105,7 @@
           <h3 data-i18n="offers.one.title">بنطلون واحد</h3>
           <p class="offer-price"><strong>225</strong> <span data-i18n="cur">جنيه</span> <s>250</s></p>
           <p class="offer-note" data-i18n="offers.one.note">خصم 10% على السعر الأصلي.</p>
-          <a class="btn btn-ghost" href="#products" data-i18n="offers.one.cta">اختر لونك</a>
+          <a class="btn btn-ghost" href="#products" data-i18n="offers.one.cta">اختر طقمك</a>
         </article>
         <article class="offer offer-best">
           <h3 data-i18n="offers.five.title">5 بناطيل</h3>
@@ -116,18 +119,14 @@
       </div>
     </section>
 
-    <!-- About -->
-    <section class="block" id="about" aria-labelledby="h-about">
+
+    <!-- Products -->
+    <section class="block" id="products" aria-labelledby="h-products">
       <header class="block-head">
-        <h2 id="h-about" data-i18n="about.title">عن نجمي ستور</h2>
-        <p data-i18n="about.sub">نوفر ملابس بجودة عالية وأسعار مناسبة، ونتابع معك الطلب لحد ما يوصل.</p>
+        <h2 id="h-products" data-i18n="products.title">منتجاتنا</h2>
+        <p data-i18n="products.sub">أربعة ألوان بنفس الخامة ونفس السعر. اضغط على أي بنطلون لتشوف التفاصيل.</p>
       </header>
-      <ul class="points">
-        <li data-i18n="about.p1">منتجات أصلية 100%</li>
-        <li data-i18n="about.p2">ضمان استرجاع الأموال</li>
-        <li data-i18n="about.p3">توصيل سريع وآمن</li>
-        <li data-i18n="about.p4">خدمة عملاء ممتازة</li>
-      </ul>
+      <div class="grid" id="grid"></div>
     </section>
 
     <!-- Contact -->
@@ -152,7 +151,7 @@
           <span data-i18n="contact.call">اتصال مباشر</span>
         </a>
         <a class="contact-row" href="mailto:abdo267895@gmail.com">
-          <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 014.5 5h15A1.5 1.5 0 0121 6.5v11a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 17.5v-11zm2 .8v.2l7 5 7-5v-.2L12 12.2 5 7.3z"/></svg>
+          <span class="ico ico-mail" aria-hidden="true"></span>
           <span dir="ltr">abdo267895@gmail.com</span>
         </a>
         <a class="contact-row" href="https://www.instagram.com/monajm889/" target="_blank" rel="noopener">
@@ -221,7 +220,10 @@
   <dialog id="dlg" aria-labelledby="dlg-name">
     <div class="dlg-art noimg-host"><img id="dlg-img" alt=""></div>
     <div class="dlg-body">
-      <h3 id="dlg-name"></h3>
+      <header class="dlg-heading">
+        <h3 id="dlg-name"></h3>
+        <button id="dlg-close" class="dlg-close" type="button" aria-label="إغلاق">×</button>
+      </header>
       <p id="dlg-desc"></p>
       <p class="dlg-price"><strong>225</strong> <span data-i18n="cur">جنيه</span> <s>250</s></p>
       <div class="variant-fields">
@@ -234,7 +236,6 @@
         <button id="dlg-add" class="btn btn-primary" type="button" data-i18n="cart.add">أضف للسلة</button>
         <button id="dlg-favorite" class="btn btn-ghost favorite-toggle" type="button" aria-pressed="false" data-i18n="favorite.add">أضف للمفضلة</button>
         <button id="dlg-save" class="btn btn-ghost" type="button" data-i18n="save.later">احفظ لوقت لاحق</button>
-        <button id="dlg-close" class="btn btn-ghost" type="button" data-i18n="close">إغلاق</button>
       </div>
     </div>
   </dialog>
