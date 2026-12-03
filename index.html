@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>نجمي ستور | Najmi Store</title>
-  <meta name="description" content="نجمي ستور نموذج تجريبي لمتجر إلكتروني. المنتجات والأسعار وبيانات التوصيل المعروضة غير حقيقية.">
+  <meta name="description" content="Najmi Store — أزياء وإكسسوارات بجودة عالية وأسعار مناسبة. اطلب على واتساب وتوصيل داخل مصر.">
   <meta name="theme-color" content="#1F4BFF">
   <meta property="og:title" content="نجمي ستور | Najmi Store">
-  <meta property="og:description" content="موقع تجريبي للعرض فقط؛ المنتجات والأسعار المعروضة غير حقيقية.">
+  <meta property="og:description" content="أزياء وإكسسوارات بجودة عالية. اطلب على واتساب.">
   <meta property="og:image" content="assets/img/product-01.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,6 +56,10 @@
 
   <main>
     <p class="demo-site-notice" role="note" data-i18n="demo.notice">تنبيه: الموقع ده تجريبي للعرض فقط. المنتجات والأسعار وبيانات التوصيل غير حقيقية. من فضلك ما تبعتش طلب شراء.</p>
+    <aside class="campaign-banner" aria-labelledby="campaign-message">
+      <p id="campaign-message">عرض تجريبي: 5 قطع بـ 1000 جنيه بدل 1125</p>
+      <a href="#offers" data-i18n="promo.cta">اكتشف العرض</a>
+    </aside>
     <!-- قسم البداية: يتغير السعر تلقائيًا مع المنتج المختار في واجهة العرض. -->
     <section class="hero" id="top">
       <div class="hero-copy">
@@ -76,12 +80,27 @@
       </div>
 
       <div class="stage" id="stage">
+        <p class="stage-name" id="stage-name" aria-live="polite"></p>
         <div class="stage-art noimg-host">
-          <img id="stage-img" alt="" width="640" height="640">
+          <button id="stage-zoom" class="stage-zoom" type="button" aria-label="تكبير صورة المنتج">
+            <img id="stage-img" alt="" width="640" height="640">
+            <span class="photo-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span data-i18n="zoom.tap">اضغط على الصورة للتكبير</span></span>
+          </button>
+          <button id="stage-prev" class="stage-arrow stage-arrow-prev" type="button" aria-label="المنتج السابق" title="المنتج السابق">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button id="stage-next" class="stage-arrow stage-arrow-next" type="button" aria-label="المنتج التالي" title="المنتج التالي">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
         </div>
-        <div class="stage-ctrl">
+        <div class="stage-ctrl" role="group" aria-label="التنقل بين المنتجات">
+          <button id="swatch-prev" class="stage-step" type="button" aria-label="المنتج السابق" title="المنتج السابق">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
           <div class="swatches" id="swatches" role="radiogroup" aria-label="اختر اللون"></div>
-          <p class="stage-name" id="stage-name" aria-live="polite"></p>
+          <button id="swatch-next" class="stage-step" type="button" aria-label="المنتج التالي" title="المنتج التالي">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
         </div>
       </div>
     </section>
@@ -322,13 +341,29 @@
   </dialog>
 
   <dialog id="dlg" aria-labelledby="dlg-name">
-    <div class="dlg-art noimg-host"><img id="dlg-img" alt=""></div>
+    <div class="dlg-art noimg-host">
+      <button id="dlg-zoom" class="dlg-zoom" type="button" aria-label="تكبير صورة المنتج">
+        <img id="dlg-img" alt="">
+        <span class="photo-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span data-i18n="zoom.tap">اضغط على الصورة للتكبير</span></span>
+      </button>
+      <button id="dlg-photo-prev" class="dlg-gallery-arrow dlg-gallery-prev" type="button" aria-label="الصورة السابقة" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <button id="dlg-photo-next" class="dlg-gallery-arrow dlg-gallery-next" type="button" aria-label="الصورة التالية" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <p id="dlg-photo-count" class="dlg-photo-count" aria-live="polite"></p>
+    </div>
     <div class="dlg-body">
       <header class="dlg-heading">
         <h3 id="dlg-name"></h3>
         <button id="dlg-close" class="dlg-close" type="button" aria-label="إغلاق">×</button>
       </header>
       <p id="dlg-desc"></p>
+      <details class="product-specs">
+        <summary data-i18n="product.specs">معلومات المنتج</summary>
+        <p id="dlg-product-info"></p>
+      </details>
       <p class="dlg-price"><strong id="dlg-price">225</strong> <span data-i18n="cur">جنيه</span> <s id="dlg-original-price" hidden>225</s></p>
       <div class="variant-fields">
         <label id="dlg-color-label" for="dlg-color" data-i18n="select.color">اللون</label>
@@ -336,12 +371,12 @@
         <label id="dlg-size-label" for="dlg-size" data-i18n="select.size">المقاس</label>
         <select id="dlg-size" required></select>
       </div>
-      <div class="size-guidance">
-        <p data-i18n="size.help">المقاسات قد تختلف من موديل لآخر؛ اسألنا قبل الطلب.</p>
-        <a id="dlg-size-help" target="_blank" rel="noopener" data-i18n="size.guide">اسأل عن المقاس على واتساب</a>
-        <button id="dlg-size-chart" class="size-guide-link" type="button" data-i18n="size.chart" hidden>جدول المقاسات</button>
-      </div>
+     
       <p id="dlg-stock" class="stock-note" hidden></p>
+      <section id="related-section" class="related-section" aria-labelledby="related-title">
+        <h4 id="related-title" data-i18n="related.title">منتجات قد تعجبك</h4>
+        <div id="related-products" class="related-products"></div>
+      </section>
       <div class="dlg-actions">
         <button id="dlg-add" class="btn btn-primary" type="button" data-i18n="cart.add">أضف للسلة</button>
         <button id="dlg-favorite" class="btn btn-ghost favorite-toggle" type="button" aria-pressed="false" data-i18n="favorite.add">أضف للمفضلة</button>
@@ -351,11 +386,26 @@
     </div>
   </dialog>
 
-  <!-- نافذة جدول المقاسات: بيانات الجداول في SIZE_CHARTS داخل script.js. -->
-  <dialog id="size-chart-dialog" class="cart-dialog chart-dialog" aria-labelledby="size-chart-title">
-    <div class="cart-dialog-head"><h2 id="size-chart-title"></h2><button id="size-chart-close" class="chip" type="button" data-i18n="close">إغلاق</button></div>
-    <div class="chart-scroll"><table id="size-chart-table" class="chart-table"></table></div>
-    <p id="size-chart-note" class="chart-note"></p>
+  <dialog id="image-zoom-dialog" class="image-zoom-dialog" aria-labelledby="zoom-title">
+    <div class="image-zoom-content">
+      <h2 id="zoom-title" class="visually-hidden"></h2>
+      <button id="zoom-close" class="image-zoom-close" type="button" aria-label="إغلاق الصورة">×</button>
+      <div id="zoom-toolbar" class="zoom-toolbar" role="group" aria-label="أدوات تكبير الصورة">
+        <button id="zoom-out" type="button" aria-label="تصغير الصورة">−</button>
+        <output id="zoom-level" aria-live="polite">100%</output>
+        <button id="zoom-in" type="button" aria-label="تكبير الصورة">+</button>
+        <button id="zoom-reset" type="button" data-i18n="zoom.reset">إعادة</button>
+      </div>
+      <button id="zoom-prev" class="image-zoom-arrow image-zoom-prev" type="button" aria-label="الصورة السابقة" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <img id="zoom-img" alt="">
+      <button id="zoom-next" class="image-zoom-arrow image-zoom-next" type="button" aria-label="الصورة التالية" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <p id="zoom-count" class="image-zoom-count" aria-live="polite"></p>
+      <p class="zoom-help" data-i18n="zoom.help">استخدم + و− للتكبير، واسحب الصورة لتحريكها.</p>
+    </div>
   </dialog>
 
   <script src="script.js"></script>

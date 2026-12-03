@@ -28,25 +28,8 @@
     WELCOME10: { type: 'percent', value: 10 },
     SAVE50: { type: 'fixed', value: 50, minOrder: 300 }
   };
-  // ---------- جداول المقاسات ----------
-  // المفتاح بيتكتب في sizeChart داخل المنتج. أول عمود في كل صف = اسم المقاس.
-  // الأرقام هنا أمثلة تجريبية، عدّلها بقياسات منتجاتك الحقيقية.
-  const SIZE_CHARTS = {
-    trousers: {
-      title: { ar: 'جدول مقاسات البناطيل', en: 'Trouser size chart' },
-      columns: [{ ar: 'المقاس', en: 'Size' }, { ar: 'الوسط (سم)', en: 'Waist (cm)' }, { ar: 'الورك (سم)', en: 'Hip (cm)' }, { ar: 'الطول (سم)', en: 'Length (cm)' }],
-      rows: [['30', '76', '98', '100'], ['32', '81', '102', '101'], ['34', '86', '106', '102'], ['36', '91', '110', '103']],
-      note: { ar: 'القياسات تقريبية وقد تختلف 1–2 سم.', en: 'Measurements are approximate and may vary by 1–2 cm.' }
-    },
-    jackets: {
-      title: { ar: 'جدول مقاسات الجاكيتات', en: 'Jacket size chart' },
-      columns: [{ ar: 'المقاس', en: 'Size' }, { ar: 'الصدر (سم)', en: 'Chest (cm)' }, { ar: 'الكتف (سم)', en: 'Shoulder (cm)' }, { ar: 'الطول (سم)', en: 'Length (cm)' }],
-      rows: [['S', '98', '44', '66'], ['M', '104', '46', '68'], ['L', '110', '48', '70'], ['XL', '116', '50', '72']],
-      note: { ar: 'القياسات تقريبية وقد تختلف 1–2 سم.', en: 'Measurements are approximate and may vary by 1–2 cm.' }
-    }
-  };
   // مقاسات افتراضية فقط، المقاسات الفعلية بتتحدد لكل منتج من خلال sizes في PRODUCTS.
-  const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+  const SIZES = ['M', 'L', 'XL', 'XXL'];
 
   // أسعار الشحن التجريبية: عدّل المحافظات والأسعار هنا قبل نشر المتجر.
   const DEMO_SHIPPING_RATES = [
@@ -82,6 +65,13 @@
     ar: {
       skip: 'تخطي إلى المنتجات', brand: 'نجمي ستور', cur: 'جنيه', close: 'إغلاق',
       'demo.notice': 'تنبيه: الموقع ده تجريبي للعرض فقط. المنتجات والأسعار وبيانات التوصيل غير حقيقية. من فضلك ما تبعتش طلب شراء.',
+      'stage.previous': 'المنتج السابق', 'stage.next': 'المنتج التالي', 'stage.zoom': 'تكبير صورة المنتج',
+      'zoom.title': 'صورة المنتج', 'zoom.close': 'إغلاق الصورة', 'zoom.previous': 'الصورة السابقة', 'zoom.next': 'الصورة التالية',
+      'zoom.increase': 'تكبير الصورة', 'zoom.decrease': 'تصغير الصورة', 'zoom.reset': 'إعادة', 'zoom.help': 'استخدم + و− للتكبير، واسحب الصورة لتحريكها.', 'zoom.tap': 'اضغط على الصورة للتكبير',
+      'gallery.count': 'الصورة {current} من {total}',
+      'promo.banner': 'عرض تجريبي: {qty} قطع بـ {price} جنيه بدل {original}', 'promo.cta': 'اكتشف العرض',
+      'promo.discount': 'خصم {percent}٪', 'promo.bundle': 'ضمن عرض الـ5 قطع',
+      'product.specs': 'معلومات المنتج', 'related.title': 'منتجات قد تعجبك',
       'nav.home': 'الرئيسية', 'nav.products': 'المنتجات', 'nav.offers': 'العروض', 'nav.about': 'عني', 'nav.contact': 'التواصل', 'nav.profile': 'حسابي',
       'nav.delivery': 'التوصيل', 'nav.reviews': 'آراء',
       'hero.title': 'أزياء عصرية بسعر', 'hero.lead': 'اختر منتجك واطلب مباشرة على واتساب. توصيل سريع داخل مصر.',
@@ -96,15 +86,15 @@
       'size.guide': 'اسأل عن المقاس على واتساب',
       'offers.one.title': 'قطعة واحدة', 'offers.one.note': 'السعر بيختلف حسب المنتج؛ راجع سعر المنتج اللي تختاره.', 'offers.one.cta': 'اختر منتجك',
       'offers.five.title': 'عرض الـ5 قطع', 'offers.five.note': '5 قطع من منتجات العرض بـ {price} جنيه. وفّر {saving} جنيه (بيتحسب تلقائي في السلة).', 'offers.five.cta': 'اطلب العرض',
-      'about.title': 'عن نجمي ستور', 'about.sub': 'ده نموذج تجريبي لمتجر ملابس وإكسسوارات؛ المنتجات والأسعار والبيانات المعروضة أمثلة غير حقيقية.',
-      'about.p1': 'كتالوج منتجات تجريبي', 'about.p2': 'سلة ومفضلة للتجربة', 'about.p3': 'بيانات شحن افتراضية', 'about.p4': 'لا توجد منتجات أو مخزون حقيقي',
+      'about.title': 'عن نجمي ستور', 'about.sub': 'نوفر ملابس بجودة عالية وأسعار مناسبة، ونتابع معك الطلب لحد ما يوصل.',
+      'about.p1': 'منتجات أصلية 100%', 'about.p2': 'ضمان استرجاع الأموال', 'about.p3': 'توصيل سريع وآمن', 'about.p4': 'خدمة عملاء ممتازة',
       'delivery.title': 'التوصيل والاستبدال والاسترجاع',
       'delivery.sub': 'اختر محافظتك لمعاينة تكلفة التوصيل التجريبية.',
       'delivery.governorate': 'المحافظة', 'delivery.choose': 'اختر المحافظة',
       'delivery.policy.title': 'الاستبدال والاسترجاع',
-      'delivery.policy.demo': 'معلومات الاستبدال والاسترجاع المعروضة للتجربة فقط، ولا تمثل سياسة فعلية.',
-      'delivery.policy.shipping': 'رسوم الشحن وأمثلة المحافظات تجريبية وليست أسعارًا فعلية.',
-      'delivery.policy.hint': 'من فضلك لا تستخدم بيانات حقيقية أو ترسل طلب شراء من هذا النموذج.',
+      'delivery.policy.demo': 'الاسترجاع متاح خلال 14 يومًا من تاريخ الشراء، والاستبدال متاح خلال 30 يومًا من تاريخ الشراء. يمكن الاستبدال بمنتج بنفس السعر، أو دفع فرق السعر إذا كان المنتج البديل أغلى.',
+      'delivery.policy.shipping': 'رسوم توصيل الطلب الأصلي على العميل. عند الاستبدال يتحمل العميل رسوم توصيل المنتج البديل مرة أخرى، وعند الاسترجاع يتحمل رسوم شحن إرجاع المنتج. لا تُرد رسوم توصيل الطلب الأصلي.',
+      'delivery.policy.hint': 'تُحتسب المدد من تاريخ الشراء. تواصل معنا لترتيب طلب الاستبدال أو الاسترجاع.',
       'reviews.title': 'آراء العملاء', 'reviews.sub': 'الآراء النموذجية معلمة بوضوح إلى أن تتوفر آراء حقيقية.',
       'reviews.demo': 'تنبيه: الآراء التالية تجريبية وغير حقيقية، وهي للعرض فقط.',
       'reviews.one.quote': 'التصميم شكله جميل، ومتحمس أشوفه على الطبيعة.',
@@ -135,7 +125,7 @@
       'products.filter.category': 'القسم', 'products.filter.allCategories': 'كل الأقسام',
       'delivery.cost': 'تكلفة التوصيل',
       'qty.label': 'الكمية', 'stock.low': 'آخر قطع', 'stock.out': 'نفد', 'stock.limit': 'الكمية المتاحة من هذا المنتج محدودة.',
-      'size.chart': 'جدول المقاسات', 'share': 'مشاركة', 'share.copied': 'تم نسخ رابط المنتج.',
+      'share': 'مشاركة', 'share.copied': 'تم نسخ رابط المنتج.',
       'cust.title': 'بيانات التوصيل', 'cust.name': 'الاسم', 'cust.phone': 'رقم الموبايل', 'cust.governorate': 'المحافظة', 'cust.address': 'العنوان بالتفصيل',
       'cust.required': 'من فضلك أكمل بيانات التوصيل (الاسم، الموبايل، المحافظة، العنوان).', 'cust.phone.invalid': 'رقم الموبايل غير صحيح.',
       'promo.label': 'كود الخصم', 'promo.apply': 'تطبيق', 'promo.applied': 'تم تطبيق الكود.', 'promo.invalid': 'الكود غير صحيح.',
@@ -149,6 +139,13 @@
     en: {
       skip: 'Skip to products', brand: 'Najmi Store', cur: 'EGP', close: 'Close',
       'demo.notice': 'Demo notice: This site is for display only. Products, prices, and delivery details are fictional. Please do not place an order.',
+      'stage.previous': 'Previous product', 'stage.next': 'Next product', 'stage.zoom': 'Zoom product image',
+      'zoom.title': 'Product image', 'zoom.close': 'Close image', 'zoom.previous': 'Previous image', 'zoom.next': 'Next image',
+      'zoom.increase': 'Zoom in', 'zoom.decrease': 'Zoom out', 'zoom.reset': 'Reset', 'zoom.help': 'Use + and − to zoom, then drag the image to pan.', 'zoom.tap': 'Tap image to zoom',
+      'gallery.count': 'Image {current} of {total}',
+      'promo.banner': 'Demo offer: {qty} items for {price} EGP instead of {original}', 'promo.cta': 'Explore offer',
+      'promo.discount': '{percent}% off', 'promo.bundle': 'Included in the 5-item offer',
+      'product.specs': 'Product information', 'related.title': 'You may also like',
       'nav.home': 'Home', 'nav.products': 'Products', 'nav.offers': 'Offers', 'nav.about': 'About', 'nav.contact': 'Contact', 'nav.profile': 'Profile',
       'nav.delivery': 'Delivery', 'nav.reviews': 'Reviews',
       'hero.title': 'Modern fashion for', 'hero.lead': 'Pick a product and order straight on WhatsApp. Fast delivery across Egypt.',
@@ -163,15 +160,15 @@
       'size.guide': 'Ask about sizing on WhatsApp',
       'offers.one.title': 'Single item', 'offers.one.note': 'Prices vary by product; check the price of the item you choose.', 'offers.one.cta': 'Pick a product',
       'offers.five.title': '5-piece offer', 'offers.five.note': '5 offer items for {price} EGP. Save {saving} EGP (applied automatically in the cart).', 'offers.five.cta': 'Order the offer',
-      'about.title': 'About Najmi Store', 'about.sub': 'This is a demo clothing and accessories store; the products, prices, and details shown are fictional.',
-      'about.p1': 'Sample product catalogue', 'about.p2': 'Demo cart and favorites', 'about.p3': 'Sample delivery details', 'about.p4': 'No real products or inventory',
+      'about.title': 'About Najmi Store', 'about.sub': 'Quality clothing at fair prices, and we stay with you until the order arrives.',
+      'about.p1': '100% authentic products', 'about.p2': 'Money-back guarantee', 'about.p3': 'Fast, safe delivery', 'about.p4': 'Excellent customer service',
       'delivery.title': 'Delivery, exchanges & returns',
       'delivery.sub': 'Choose a governorate to preview a test delivery fee.',
       'delivery.governorate': 'Governorate', 'delivery.choose': 'Choose a governorate',
       'delivery.policy.title': 'Exchanges & returns',
-      'delivery.policy.demo': 'The exchange and return information shown is for demonstration only and is not an actual policy.',
-      'delivery.policy.shipping': 'Shipping fees and governorate examples are fictional, not actual rates.',
-      'delivery.policy.hint': 'Please do not enter real personal details or place an order through this demo.',
+      'delivery.policy.demo': 'Returns are available within 14 days of purchase. Exchanges are available within 30 days of purchase. Exchange for an item at the same price, or pay the difference if the replacement costs more.',
+      'delivery.policy.shipping': 'The customer pays delivery for the original order. For an exchange, the customer pays delivery again for the replacement item. For a return, the customer pays return shipping. The original delivery fee is non-refundable.',
+      'delivery.policy.hint': 'Periods are counted from the purchase date. Contact us to arrange an exchange or return.',
       'reviews.title': 'Customer reviews', 'reviews.sub': 'Sample content is clearly marked until real reviews are available.',
       'reviews.demo': 'Notice: the reviews below are fictional demo samples and are not real customer feedback.',
       'reviews.one.quote': 'The design looks great, and I am excited to see it in person.',
@@ -202,7 +199,7 @@
       'products.filter.category': 'Category', 'products.filter.allCategories': 'All categories',
       'delivery.cost': 'Delivery cost',
       'qty.label': 'Quantity', 'stock.low': 'Last few left', 'stock.out': 'Sold out', 'stock.limit': 'Only a limited quantity of this item is available.',
-      'size.chart': 'Size chart', 'share': 'Share', 'share.copied': 'Product link copied.',
+      'share': 'Share', 'share.copied': 'Product link copied.',
       'cust.title': 'Delivery details', 'cust.name': 'Name', 'cust.phone': 'Mobile number', 'cust.governorate': 'Governorate', 'cust.address': 'Full address',
       'cust.required': 'Please complete your delivery details (name, mobile, governorate, address).', 'cust.phone.invalid': 'The mobile number looks invalid.',
       'promo.label': 'Discount code', 'promo.apply': 'Apply', 'promo.applied': 'Code applied.', 'promo.invalid': 'This code is not valid.',
@@ -229,12 +226,12 @@
   //   group         (اختياري) المنتجات اللي ليها نفس group بتظهر كخيارات (ألوان) جوه نافذة التفاصيل.
   //                 لو مش موجود المنتج بيبقى لوحده.
   //   img           مسار الصورة.
+  //   images        (اختياري) صور إضافية للمعرض والتكبير. img هي الصورة الأولى تلقائيًا.
+  //                 مثال: images: ['assets/img/trouser-back.jpg', 'assets/img/trouser-detail.jpg']
   //   tint          لون الخلفية المميز للمنتج.
   //   color         (اختياري) اسم اللون { ar, en }. احذفه لو مش مهم.
-  //   sizes         المقاسات المتاحة لهذا المنتج فقط. أمثلة:
-  //                   ['30', '32', '34', '36']   ['S', 'M', 'L']   ['Free Size']
-  //                   []  = منتج بدون مقاسات (إكسسوارات): الموقع مش هيطلب مقاس ولا يكتبه في الرسالة.
-  //   sizeChart     (اختياري) مفتاح من SIZE_CHARTS لعرض زر "جدول المقاسات".
+  //   sizes         المقاسات المتاحة لهذا المنتج فقط. مثال: ['M', 'L', 'XL', 'XXL']
+  //                   [] = منتج بدون مقاسات (إكسسوارات): الموقع مش هيطلب مقاس ولا يكتبه في الرسالة.
   //   price / originalPrice   السعر الحالي / السعر قبل الخصم (نفس الرقم = بدون خصم).
   //   stock         (اختياري) المخزون. بدونه = غير محدود.
   //                   بمقاسات:     stock: { M: 2, L: 0 }   (مقاس غير مذكور = غير محدود، 0 = نفد)
@@ -250,10 +247,10 @@
       category: 'trousers',
       group: 'trouser',
       img: 'assets/img/product-01.jpg',
+      images: ['assets/img/black.png'],
       tint: '#2b2f36',
       color: { ar: 'أسود', en: 'Black' },
-      sizes: ['30', '32', '34', '36'],
-      sizeChart: 'trousers',
+      sizes: ['M', 'L', 'XL', 'XXL'],
       price: 225,
       originalPrice: 225,
       bundle: true,
@@ -265,11 +262,11 @@
       category: 'trousers',
       group: 'trouser',
       img: 'assets/img/product-02.jpg',
+      images: ['assets/img/olive.png'],
       tint: '#6f7342',
       color: { ar: 'زيتي', en: 'Olive' },
-      sizes: ['30', '32', '34', '36'],
-      sizeChart: 'trousers',
-      stock: { '32': 2, '34': 8 },
+      sizes: ['M', 'L', 'XL', 'XXL'],
+      stock: { L: 2, XL: 8 },
       price: 225,
       originalPrice: 225,
       bundle: true,
@@ -283,8 +280,7 @@
       img: 'assets/img/product-03.jpg',
       tint: '#1c1f26',
       color: { ar: 'أسود', en: 'Black' },
-      sizes: ['S', 'M', 'L', 'XL'],
-      sizeChart: 'jackets',
+      sizes: ['M', 'L', 'XL', 'XXL'],
       price: 600,
       originalPrice: 750,
       name: { ar: 'جاكيت أسود', en: 'Black jacket' },
@@ -292,15 +288,14 @@
       details: { ar: 'خامة سميكة وبطانة داخلية.', en: 'Thick fabric with an inner lining.' }
     },
     {
-      id: 'jacket-navy',                        // منتج تجريبي (مقاس S نفد)
+      id: 'jacket-navy',                        // منتج تجريبي (مقاس M نفد)
       category: 'jackets',
       group: 'jacket',
       img: 'assets/img/product-04.jpg',
       tint: '#2d3f66',
       color: { ar: 'كحلي', en: 'Navy' },
-      sizes: ['S', 'M', 'L', 'XL'],
-      sizeChart: 'jackets',
-      stock: { S: 0, M: 3 },
+      sizes: ['M', 'L', 'XL', 'XXL'],
+      stock: { M: 0, L: 3 },
       price: 600,
       originalPrice: 750,
       name: { ar: 'جاكيت كحلي', en: 'Navy jacket' },
@@ -342,8 +337,7 @@
     //   img: 'assets/img/jacket-green.jpg',
     //   tint: '#3f5b45',
     //   color: { ar: 'أخضر', en: 'Green' },
-    //   sizes: ['M', 'L', 'XL'],
-    //   sizeChart: 'jackets',
+    //   sizes: ['M', 'L', 'XL', 'XXL'],
     //   stock: { M: 4, L: 10, XL: 0 },
     //   price: 650,
     //   originalPrice: 800,
@@ -417,6 +411,12 @@
   const productName = (product) => product.name[lang];
   const productColor = (product) => (product.color ? product.color[lang] : '');
   const hasSizes = (product) => Array.isArray(product.sizes) && product.sizes.length > 0;
+  const productImages = (product) => {
+    const additionalImages = Array.isArray(product.images)
+      ? product.images.filter((image) => typeof image === 'string' && image.trim())
+      : [];
+    return [product.img, ...additionalImages.filter((image) => image !== product.img)];
+  };
   const groupOf = (product) => product.group || product.id;
   const categoryName = (product) => (CATEGORIES[product.category] ? CATEGORIES[product.category][lang] : '');
   const toLatinDigits = (text) => String(text).replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 1632));
@@ -520,12 +520,33 @@
       wrap.appendChild(button);
     });
   }
+  let activeImageIndex = 0;
+  function imageCountText(index, total) {
+    return t('gallery.count')
+      .replace('{current}', String(index + 1))
+      .replace('{total}', String(total));
+  }
+  function renderDialogImage(product = activeProduct) {
+    const images = productImages(product);
+    activeImageIndex = (activeImageIndex + images.length) % images.length;
+    setImg($('#dlg-img'), images[activeImageIndex], productName(product));
+    $('#dlg-photo-prev').hidden = images.length < 2;
+    $('#dlg-photo-next').hidden = images.length < 2;
+    $('#dlg-photo-count').textContent = images.length > 1 ? imageCountText(activeImageIndex, images.length) : '';
+  }
+  function moveDialogImage(step) {
+    const images = productImages(activeProduct);
+    if (images.length < 2) return;
+    activeImageIndex = (activeImageIndex + step + images.length) % images.length;
+    renderDialogImage();
+  }
   function renderHero() {
     const product = PRODUCTS[current];
     const name = productName(product);
     $('#stage').style.setProperty('--tint', product.tint);
-    setImg($('#stage-img'), product.img, name);
+    setImg($('#stage-img'), productImages(product)[0], name);
     $('#stage-name').textContent = name;
+    $('#stage-zoom').setAttribute('aria-label', `${t('stage.zoom')}: ${name}`);
     $('#hero-title').textContent = `${t('hero.title')} ${product.price} ${t('cur')}`;
     $('#hero-price').textContent = String(product.price);
     $('#hero-original-price').textContent = String(product.originalPrice);
@@ -538,6 +559,113 @@
       button.tabIndex = selected ? 0 : -1;
     });
   }
+  function moveFeaturedProduct(step, focusSwatch = false) {
+    current = (current + step + PRODUCTS.length) % PRODUCTS.length;
+    renderHero();
+    if (focusSwatch) $$('.swatch')[current].focus();
+  }
+  let zoomProduct = PRODUCTS[0];
+  let zoomIndex = 0;
+  let zoomScale = 1;
+  let zoomOffsetX = 0;
+  let zoomOffsetY = 0;
+  let zoomDrag = null;
+  const MAX_ZOOM = 4;
+  const imageZoomDialog = $('#image-zoom-dialog');
+  function clampZoomPan() {
+    const image = $('#zoom-img');
+    const container = $('.image-zoom-content');
+    const styles = getComputedStyle(container);
+    const availableWidth = container.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
+    const availableHeight = container.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom);
+    const maxX = Math.max(0, (image.offsetWidth * zoomScale - availableWidth) / 2);
+    const maxY = Math.max(0, (image.offsetHeight * zoomScale - availableHeight) / 2);
+    zoomOffsetX = Math.max(-maxX, Math.min(maxX, zoomOffsetX));
+    zoomOffsetY = Math.max(-maxY, Math.min(maxY, zoomOffsetY));
+  }
+  function updateZoomControls() {
+    const image = $('#zoom-img');
+    clampZoomPan();
+    image.style.transform = `translate3d(${zoomOffsetX}px, ${zoomOffsetY}px, 0) scale(${zoomScale})`;
+    image.style.cursor = zoomScale > 1 ? (zoomDrag ? 'grabbing' : 'grab') : 'zoom-in';
+    $('#zoom-level').textContent = `${Math.round(zoomScale * 100)}%`;
+    $('#zoom-out').disabled = zoomScale <= 1;
+    $('#zoom-in').disabled = zoomScale >= MAX_ZOOM;
+    $('#zoom-reset').disabled = zoomScale === 1 && zoomOffsetX === 0 && zoomOffsetY === 0;
+  }
+  function resetZoom() {
+    zoomScale = 1;
+    zoomOffsetX = 0;
+    zoomOffsetY = 0;
+    zoomDrag = null;
+    updateZoomControls();
+  }
+  function changeZoom(step) {
+    zoomScale = Math.max(1, Math.min(MAX_ZOOM, zoomScale + step));
+    if (zoomScale === 1) {
+      zoomOffsetX = 0;
+      zoomOffsetY = 0;
+    }
+    updateZoomControls();
+  }
+  function renderZoomImage() {
+    const images = productImages(zoomProduct);
+    zoomIndex = (zoomIndex + images.length) % images.length;
+    setImg($('#zoom-img'), images[zoomIndex], productName(zoomProduct));
+    $('#zoom-title').textContent = `${t('zoom.title')}: ${productName(zoomProduct)}`;
+    $('#zoom-prev').hidden = images.length < 2;
+    $('#zoom-next').hidden = images.length < 2;
+    $('#zoom-count').textContent = images.length > 1 ? imageCountText(zoomIndex, images.length) : '';
+    resetZoom();
+  }
+  function openImageZoom(product, startIndex = 0) {
+    zoomProduct = product;
+    zoomIndex = startIndex;
+    renderZoomImage();
+    if (!imageZoomDialog.open) imageZoomDialog.showModal();
+  }
+  function moveZoomImage(step) {
+    const images = productImages(zoomProduct);
+    if (images.length < 2) return;
+    zoomIndex = (zoomIndex + step + images.length) % images.length;
+    renderZoomImage();
+  }
+  $('#zoom-in').addEventListener('click', () => changeZoom(0.5));
+  $('#zoom-out').addEventListener('click', () => changeZoom(-0.5));
+  $('#zoom-reset').addEventListener('click', resetZoom);
+  $('#zoom-img').addEventListener('pointerdown', (event) => {
+    if (zoomScale <= 1) return;
+    event.preventDefault();
+    zoomDrag = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      offsetX: zoomOffsetX,
+      offsetY: zoomOffsetY
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    updateZoomControls();
+  });
+  $('#zoom-img').addEventListener('pointermove', (event) => {
+    if (!zoomDrag || zoomDrag.pointerId !== event.pointerId) return;
+    zoomOffsetX = zoomDrag.offsetX + event.clientX - zoomDrag.x;
+    zoomOffsetY = zoomDrag.offsetY + event.clientY - zoomDrag.y;
+    updateZoomControls();
+  });
+  const finishZoomDrag = (event) => {
+    if (!zoomDrag || zoomDrag.pointerId !== event.pointerId) return;
+    zoomDrag = null;
+    updateZoomControls();
+  };
+  $('#zoom-img').addEventListener('pointerup', finishZoomDrag);
+  $('#zoom-img').addEventListener('pointercancel', finishZoomDrag);
+  imageZoomDialog.addEventListener('keydown', (event) => {
+    if (event.key === '+' || event.key === '=') { event.preventDefault(); changeZoom(0.5); }
+    if (event.key === '-') { event.preventDefault(); changeZoom(-0.5); }
+    if (event.key === '0') { event.preventDefault(); resetZoom(); }
+    if (event.key === 'ArrowLeft') { event.preventDefault(); moveZoomImage(root.dir === 'rtl' ? 1 : -1); }
+    if (event.key === 'ArrowRight') { event.preventDefault(); moveZoomImage(root.dir === 'rtl' ? -1 : 1); }
+  });
   // إنشاء خيارات البحث واللون والمقاس حسب بيانات المنتجات الحالية.
   function renderProductFilters() {
     const categoryFilter = $('#filter-category');
@@ -632,6 +760,10 @@
       .replace('{original}', String(BUNDLE_ORIGINAL_PRICE))
       .replace('{saving}', String(saving));
     $('#offers-five-note').textContent = bundleNote('offers.five.note');
+    $('#campaign-message').textContent = t('promo.banner')
+      .replace('{qty}', String(BUNDLE_QTY))
+      .replace('{price}', String(BUNDLE_PRICE))
+      .replace('{original}', String(BUNDLE_ORIGINAL_PRICE));
   }
   function updateSizeHelp(product) {
     $('#dlg-size-help').href = waLink(I18N[lang].msgSize(productName(product)));
@@ -642,10 +774,19 @@
     event.preventDefault();
     const rtl = root.dir === 'rtl';
     const step = (event.key === 'ArrowRight' || event.key === 'ArrowLeft') && rtl ? -direction : direction;
-    current = (current + step + PRODUCTS.length) % PRODUCTS.length;
-    renderHero();
-    $$('.swatch')[current].focus();
+    moveFeaturedProduct(step, true);
   });
+  [['#stage-prev', -1], ['#stage-next', 1], ['#swatch-prev', -1], ['#swatch-next', 1]].forEach(([selector, step]) => {
+    $(selector).addEventListener('click', () => moveFeaturedProduct(step));
+  });
+  $('#stage-zoom').addEventListener('click', () => openImageZoom(PRODUCTS[current]));
+  $('#dlg-zoom').addEventListener('click', () => openImageZoom(activeProduct, activeImageIndex));
+  $('#dlg-photo-prev').addEventListener('click', () => moveDialogImage(-1));
+  $('#dlg-photo-next').addEventListener('click', () => moveDialogImage(1));
+  $('#zoom-prev').addEventListener('click', () => moveZoomImage(-1));
+  $('#zoom-next').addEventListener('click', () => moveZoomImage(1));
+  $('#zoom-close').addEventListener('click', () => imageZoomDialog.close());
+  imageZoomDialog.addEventListener('click', (event) => { if (event.target === imageZoomDialog) imageZoomDialog.close(); });
 
   const dlg = $('#dlg');
   let dialogScrollX = 0;
@@ -699,10 +840,15 @@
       card.style.setProperty('--tint', product.tint);
       const sized = hasSizes(product);
       const soldOut = isSoldOut(product);
-      const chart = product.sizeChart && SIZE_CHARTS[product.sizeChart];
       const stockBadge = soldOut
         ? `<span class="stock-badge is-out">${t('stock.out')}</span>`
         : (isLowStock(product) ? `<span class="stock-badge">${t('stock.low')}</span>` : '');
+      const promoBadges = [];
+      if (hasDiscount(product) && product.originalPrice > 0) {
+        const percent = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
+        promoBadges.push(t('promo.discount').replace('{percent}', String(percent)));
+      }
+      if (product.bundle) promoBadges.push(t('promo.bundle'));
       card.innerHTML = `
         <div class="card-media">
           <button class="card-art noimg-host" type="button" aria-label="${name}"><img loading="lazy" alt="${name}" width="480" height="480"></button>
@@ -712,13 +858,13 @@
           <button class="card-save" type="button" data-save="${product.id}" aria-label="${t('save.later')}">♡</button>
         </div>
         <div class="card-body">
+          ${promoBadges.length ? `<div class="card-promo-badges">${promoBadges.map((badge) => `<span>${badge}</span>`).join('')}</div>` : ''}
           <h3>${name}</h3><p>${product.blurb[lang]}</p>
           ${productColor(product) ? `<p class="card-color"><span>${t('select.color')}: </span><strong>${productColor(product)}</strong></p>` : ''}
           <p class="card-price"><strong>${product.price}</strong> ${t('cur')} <s ${hasDiscount(product) ? '' : 'hidden'}>${product.originalPrice}</s></p>
           ${sized ? `<div class="card-size-heading">
             <label class="card-size-label" for="size-${product.id}">${t('select.size')}</label>
             <span class="size-links">
-              ${chart ? `<button class="size-guide-link" type="button" data-size-chart>${t('size.chart')}</button>` : ''}
               <a class="size-guide-link" target="_blank" rel="noopener" href="${waLink(I18N[lang].msgSize(name))}">${t('size.guide')}</a>
             </span>
           </div>
@@ -761,8 +907,6 @@
       };
       $$('[data-qty]', card).forEach((button) => button.addEventListener('click', () => setQuantity(quantity + Number(button.dataset.qty))));
       if (sizeField) sizeField.addEventListener('change', syncOrderLink);
-      const chartButton = $('[data-size-chart]', card);
-      if (chartButton) chartButton.addEventListener('click', () => openSizeChart(product));
       $('[data-share]', card).addEventListener('click', () => shareProduct(product));
       $('[data-add]', card).addEventListener('click', () => {
         if (sized && !sizeField.value) {
@@ -790,15 +934,48 @@
     });
     applyProductFilters();
   }
+  function renderRelatedProducts(product) {
+    const related = PRODUCTS.filter((entry) => entry.category === product.category && entry.id !== product.id).slice(0, 3);
+    const section = $('#related-section');
+    const container = $('#related-products');
+    container.replaceChildren();
+    section.hidden = related.length === 0;
+    related.forEach((entry) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'related-item';
+      item.setAttribute('aria-label', `${productName(entry)}, ${entry.price} ${t('cur')}`);
+      const photo = document.createElement('span');
+      photo.className = 'related-photo noimg-host';
+      const image = document.createElement('img');
+      image.loading = 'lazy';
+      image.alt = productName(entry);
+      image.src = productImages(entry)[0];
+      bindImg(image);
+      photo.appendChild(image);
+      const name = document.createElement('strong');
+      name.textContent = productName(entry);
+      const price = document.createElement('span');
+      price.className = 'related-price';
+      price.textContent = `${entry.price} ${t('cur')}`;
+      item.append(photo, name, price);
+      item.addEventListener('click', () => openDialog(entry));
+      container.appendChild(item);
+    });
+  }
   function openDialog(product) {
     const previousSize = dlg.open ? $('#dlg-size').value : '';
+    if (activeProduct.id !== product.id) activeImageIndex = 0;
     activeProduct = product;
     const name = productName(product);
     const sized = hasSizes(product);
     dlg.style.setProperty('--tint', product.tint);
-    setImg($('#dlg-img'), product.img, name);
+    renderDialogImage(product);
     $('#dlg-name').textContent = name;
-    $('#dlg-desc').textContent = `${product.blurb[lang]} ${productDetails(product)}`;
+    $('#dlg-zoom').setAttribute('aria-label', `${t('stage.zoom')}: ${name}`);
+    $('#dlg-desc').textContent = product.blurb[lang];
+    $('#dlg-product-info').textContent = productDetails(product);
+    renderRelatedProducts(product);
     $('#dlg-price').textContent = String(product.price);
     $('#dlg-original-price').textContent = String(product.originalPrice);
     $('#dlg-original-price').hidden = !hasDiscount(product);
@@ -811,7 +988,6 @@
     sizeSelect.hidden = !sized;
     $('#dlg-size-label').hidden = !sized;
     $('.size-guidance', dlg).hidden = !sized;
-    $('#dlg-size-chart').hidden = !(product.sizeChart && SIZE_CHARTS[product.sizeChart]);
     // خيارات اللون: المنتجات اللي ليها نفس group بس. لو منتج لوحده بيختفي الاختيار.
     const variants = PRODUCTS.filter((variant) => groupOf(variant) === groupOf(product));
     const colorSelect = $('#dlg-color');
@@ -842,34 +1018,6 @@
   }
   function selectedVariant() {
     return productFor($('#dlg-color').value) || activeProduct;
-  }
-  // جدول المقاسات: بيتبني من SIZE_CHARTS حسب sizeChart الخاص بالمنتج.
-  function openSizeChart(product) {
-    const chart = product.sizeChart && SIZE_CHARTS[product.sizeChart];
-    if (!chart) return;
-    $('#size-chart-title').textContent = chart.title[lang];
-    const table = $('#size-chart-table');
-    table.replaceChildren();
-    const headRow = table.createTHead().insertRow();
-    chart.columns.forEach((column) => {
-      const cell = document.createElement('th');
-      cell.scope = 'col';
-      cell.textContent = column[lang];
-      headRow.appendChild(cell);
-    });
-    const body = table.createTBody();
-    chart.rows.forEach((values) => {
-      const row = body.insertRow();
-      values.forEach((value, index) => {
-        const cell = document.createElement(index === 0 ? 'th' : 'td');
-        if (index === 0) cell.scope = 'row';
-        cell.textContent = value;
-        row.appendChild(cell);
-      });
-    });
-    $('#size-chart-note').textContent = chart.note ? chart.note[lang] : '';
-    const dialog = $('#size-chart-dialog');
-    if (!dialog.open) dialog.showModal();
   }
   // مشاركة رابط المنتج: قايمة المشاركة في الموبايل، أو نسخ الرابط في الكمبيوتر.
   const productUrl = (product) => `${location.href.split('#')[0].split('?')[0]}?product=${encodeURIComponent(product.id)}`;
@@ -1337,6 +1485,22 @@
     $('#menu').setAttribute('aria-label', aria.menu);
     $('#profile-link').setAttribute('aria-label', lang === 'ar' ? 'الملف الشخصي' : 'Profile');
     $('#dlg-close').setAttribute('aria-label', t('close'));
+    $('#stage-prev').setAttribute('aria-label', t('stage.previous'));
+    $('#stage-prev').title = t('stage.previous');
+    $('#stage-next').setAttribute('aria-label', t('stage.next'));
+    $('#stage-next').title = t('stage.next');
+    $('#swatch-prev').setAttribute('aria-label', t('stage.previous'));
+    $('#swatch-prev').title = t('stage.previous');
+    $('#swatch-next').setAttribute('aria-label', t('stage.next'));
+    $('#swatch-next').title = t('stage.next');
+    $('#zoom-close').setAttribute('aria-label', t('zoom.close'));
+    $('#zoom-prev').setAttribute('aria-label', t('zoom.previous'));
+    $('#zoom-next').setAttribute('aria-label', t('zoom.next'));
+    $('#zoom-in').setAttribute('aria-label', t('zoom.increase'));
+    $('#zoom-out').setAttribute('aria-label', t('zoom.decrease'));
+    $('#zoom-toolbar').setAttribute('aria-label', t('zoom.title'));
+    $('#dlg-photo-prev').setAttribute('aria-label', t('zoom.previous'));
+    $('#dlg-photo-next').setAttribute('aria-label', t('zoom.next'));
     $('#swatches').setAttribute('aria-label', aria.swatches);
     $('#nav').setAttribute('aria-label', lang === 'ar' ? 'القائمة الرئيسية' : 'Main navigation');
     $('#dlg-size').innerHTML = sizeOptions($('#dlg-size').value, activeProduct);
@@ -1348,6 +1512,7 @@
     renderOfferPrices();
     renderGrid();
     if (dlg.open) openDialog(activeProduct);
+    if (imageZoomDialog.open) renderZoomImage();
     renderShoppingData();
   }
   function applyTheme() {
@@ -1424,9 +1589,6 @@
     if (addToCart(product, hasSizes(product) ? sizeSelect.value : '')) dlg.close();
   });
   $('#dlg-share').addEventListener('click', () => shareProduct(selectedVariant()));
-  $('#dlg-size-chart').addEventListener('click', () => openSizeChart(selectedVariant()));
-  $('#size-chart-close').addEventListener('click', () => $('#size-chart-dialog').close());
-  $('#size-chart-dialog').addEventListener('click', (event) => { if (event.target === $('#size-chart-dialog')) $('#size-chart-dialog').close(); });
   // بيانات التوصيل وكود الخصم: بتتحفظ على جهاز العميل وتتبعت مع الطلب.
   [['name', '#cust-name'], ['phone', '#cust-phone'], ['address', '#cust-address']].forEach(([key, selector]) => {
     $(selector).addEventListener('input', () => { customer[key] = $(selector).value; persist('najmi.customer', customer); });
@@ -1459,6 +1621,7 @@
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setMenu(false); });
   bindImg($('#dlg-img'));
   bindImg($('#stage-img'));
+  bindImg($('#zoom-img'));
 
   let revealObserver;
   function observeReveal(element) {

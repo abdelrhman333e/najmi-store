@@ -1350,13 +1350,254 @@ button.size-guide-link { padding: 0; border: 0; background: none; font-family: i
 .cart-error { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #ffe9e7; color: #a12626; font-size: .9rem; font-weight: 600; }
 .order-ref { display: block; margin-top: 4px; font-size: .9rem; direction: ltr; text-align: start; }
 
-.chart-dialog { width: min(560px, calc(100vw - 24px)); }
-.chart-scroll { margin-top: 14px; overflow-x: auto; }
-.chart-table { width: 100%; border-collapse: collapse; text-align: center; font-size: .95rem; }
-.chart-table th, .chart-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); }
-.chart-table thead th { background: color-mix(in srgb, var(--brand) 10%, var(--surface)); font-family: var(--font-display); font-weight: 600; }
-.chart-table tbody th { font-weight: 700; }
-.chart-note { margin-top: 12px; color: var(--muted); font-size: .88rem; }
 @media (max-width: 480px) { .field-grid { grid-template-columns: 1fr; } }
 .card-size-heading { flex-wrap: wrap; }
 .size-links { flex-basis: 100%; justify-content: flex-start; }
+
+.campaign-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 14px 20px;
+  border: 1px solid color-mix(in srgb, var(--brand) 35%, transparent);
+  border-radius: 18px;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--brand) 92%, #111), var(--brand));
+  color: #fff;
+}
+.campaign-banner p { font-weight: 700; }
+.campaign-banner a {
+  flex: none;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.campaign-banner a:hover { filter: brightness(.94); }
+
+.stage-name {
+  display: block;
+  min-height: 1.4em;
+  margin: 0 0 14px;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+}
+.stage-art { position: relative; }
+.stage-zoom, .dlg-zoom {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.stage-zoom img { width: 100%; height: 100%; object-fit: contain; }
+.stage-arrow, .stage-step, .image-zoom-arrow, .image-zoom-close {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--ink) 15%, var(--line));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  transition: transform .18s ease, background-color .18s ease;
+}
+.stage-arrow:hover, .stage-step:hover, .image-zoom-arrow:hover, .image-zoom-close:hover { transform: scale(1.08); }
+.stage-arrow { position: absolute; z-index: 2; top: 50%; width: 44px; height: 44px; transform: translateY(-50%); }
+.stage-arrow:hover { transform: translateY(-50%) scale(1.08); }
+.stage-arrow-prev { inset-inline-start: 12px; }
+.stage-arrow-next { inset-inline-end: 12px; }
+.stage-arrow svg, .stage-step svg, .image-zoom-arrow svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[dir="rtl"] .stage-arrow svg, [dir="rtl"] .stage-step svg, [dir="rtl"] .image-zoom-arrow svg { transform: scaleX(-1); }
+.stage-ctrl { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 10px; }
+.stage-step { width: 38px; height: 38px; }
+.swatches { min-width: 0; flex-wrap: wrap; justify-content: center; }
+
+.card-promo-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.card-promo-badges span {
+  padding: 4px 9px;
+  border: 1px solid color-mix(in srgb, var(--brand) 22%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand) 8%, var(--surface));
+  color: var(--brand);
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.product-specs { border: 1px solid var(--line); border-radius: 14px; }
+.product-specs summary { padding: 10px 12px; cursor: pointer; font-weight: 700; }
+.product-specs p { padding: 0 12px 12px; }
+.related-section h4 { margin: 0 0 8px; font-size: 1rem; }
+.related-products { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.related-item {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+}
+.related-item:hover { border-color: var(--brand); }
+.related-photo { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 9px; }
+.related-photo img { width: 100%; height: 100%; object-fit: contain; }
+.related-item strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .82rem; }
+.related-price { color: var(--muted); font-size: .8rem; }
+
+.image-zoom-dialog { width: min(94vw, 1000px); max-height: 84vh; overflow: hidden; background: #080d1a; color: #fff; }
+.image-zoom-dialog::backdrop { background: rgba(3, 7, 18, .86); }
+.image-zoom-content {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: min(78vh, 740px);
+  min-height: min(52vh, 480px);
+  padding: 68px 48px 56px;
+  box-sizing: border-box;
+  place-items: center;
+  overflow: hidden;
+}
+#zoom-img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  touch-action: none;
+  user-select: none;
+  will-change: transform;
+}
+.zoom-toolbar {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  left: 50%;
+  right: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, .92);
+  color: #fff;
+  transform: translateX(-50%);
+}
+.zoom-toolbar button {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+  font: 600 1rem/1 var(--font-body);
+  cursor: pointer;
+}
+.zoom-toolbar button:hover:not(:disabled) { background: rgba(255, 255, 255, .24); }
+.zoom-toolbar button:disabled { opacity: .45; cursor: default; }
+.zoom-toolbar output { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
+.photo-zoom-hint {
+  position: absolute;
+  z-index: 2;
+  bottom: 14px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100% - 24px);
+  padding: 7px 11px;
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 999px;
+  background: rgba(8, 13, 26, .78);
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.3;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.photo-zoom-hint svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.photo-zoom-hint span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dlg-zoom .photo-zoom-hint { bottom: 44px; }
+.image-zoom-arrow { position: absolute; z-index: 1; top: 50%; width: 46px; height: 46px; transform: translateY(-50%); }
+.image-zoom-arrow[hidden] { display: none; }
+.image-zoom-arrow:hover { transform: translateY(-50%) scale(1.08); }
+.image-zoom-prev { inset-inline-start: 12px; }
+.image-zoom-next { inset-inline-end: 12px; }
+.image-zoom-close { position: absolute; z-index: 1; top: 12px; inset-inline-end: 12px; width: 42px; height: 42px; font-size: 1.5rem; }
+.image-zoom-count { position: absolute; inset-inline: 0; bottom: 30px; text-align: center; color: #fff; font-weight: 600; }
+.zoom-help { position: absolute; inset-inline: 0; bottom: 5px; color: rgba(255, 255, 255, .72); text-align: center; font-size: .78rem; }
+#dlg .dlg-zoom { z-index: 1; }
+#dlg .dlg-zoom img { transition: transform .2s ease; }
+#dlg .dlg-zoom:hover img { transform: scale(1.04); }
+.dlg-gallery-arrow {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.dlg-gallery-arrow[hidden] { display: none; }
+.dlg-gallery-arrow:hover { background: var(--surface); }
+.dlg-gallery-arrow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dlg-gallery-prev { inset-inline-start: 12px; }
+.dlg-gallery-next { inset-inline-end: 12px; }
+[dir="rtl"] .dlg-gallery-arrow svg { transform: scaleX(-1); }
+.dlg-photo-count { position: absolute; z-index: 2; inset-inline: 0; bottom: 12px; color: var(--ink); text-align: center; font-size: .85rem; font-weight: 600; }
+.dlg-photo-count:empty { display: none; }
+
+@media (max-width: 760px) {
+  .campaign-banner { align-items: stretch; flex-direction: column; gap: 8px; padding: 12px 14px; text-align: center; }
+  .campaign-banner a { align-self: center; }
+  .hero .stage-name { margin-bottom: 8px; white-space: normal; }
+  .hero .stage-ctrl { display: grid; grid-template-columns: 34px minmax(0, 1fr) 34px; align-items: center; }
+  .hero .stage-step { width: 32px; height: 32px; }
+  .hero .swatches { min-width: 0; flex-wrap: wrap; justify-content: center; }
+  .hero .stage-arrow { width: 38px; height: 38px; }
+}
+@media (max-width: 420px) {
+  .hero .stage-ctrl { padding: 8px 6px; gap: 4px; }
+  .hero .stage-step { width: 30px; height: 30px; }
+  .hero .stage-arrow-prev { inset-inline-start: 6px; }
+  .hero .stage-arrow-next { inset-inline-end: 6px; }
+  .image-zoom-dialog { width: 94vw; max-height: 82vh; }
+  .image-zoom-content { height: min(76vh, 660px); min-height: 52vh; padding: 64px 42px 54px; }
+  .image-zoom-close { top: 10px; inset-inline-end: 10px; width: 38px; height: 38px; }
+  .zoom-toolbar { top: 10px; gap: 4px; padding: 4px; }
+  .zoom-toolbar button { min-width: 32px; min-height: 32px; padding-inline: 8px; }
+  .zoom-toolbar output { min-width: 42px; font-size: .9rem; }
+  .image-zoom-arrow { width: 38px; height: 38px; }
+  .image-zoom-prev { inset-inline-start: 6px; }
+  .image-zoom-next { inset-inline-end: 6px; }
+}
