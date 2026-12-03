@@ -229,8 +229,27 @@ main { max-width: var(--wrap); margin-inline: auto; padding-inline: var(--gutter
 /* ---------- Footer ---------- */
 .site-footer { border-top: 1px solid var(--line); padding: 28px var(--gutter) 96px; text-align: center; color: var(--muted); font-size: .95rem; }
 .site-footer a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
-.visitor-counter { margin-top: 8px; }
-.visitor-counter strong { margin-inline-start: 6px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.visitor-counter {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 9px;
+  margin: 18px 0 0;
+  padding: 9px 15px;
+  border: 1px solid color-mix(in srgb, var(--brand) 18%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand) 5%, var(--surface));
+  color: var(--muted);
+  font-size: .9rem;
+  font-weight: 500;
+  box-shadow: 0 5px 16px rgba(23, 32, 51, .045);
+}
+.visitor-counter-icon { width: 19px; height: 19px; fill: none; stroke: var(--brand); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.visitor-counter strong { min-width: 2ch; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .visitor-counter { margin-top: 14px; padding: 8px 13px; font-size: .84rem; }
+}
 
 /* ---------- Floating WhatsApp ---------- */
 .fab {
