@@ -3,8 +3,49 @@
 
   // رقم واتساب المتجر وعروض الباقات الثابتة.
   const WA_NUMBER = '201027339331';
+  // ---------- عرض الباقة (5 قطع) ----------
+  // أي 5 قطع من المنتجات اللي فيها bundle: true بتتحسب في السلة بسعر BUNDLE_PRICE تلقائي.
+  // BUNDLE_ORIGINAL_PRICE للعرض في كارت العروض فقط (السعر قبل الخصم).
+  const BUNDLE_QTY = 5;
   const BUNDLE_PRICE = 1000;
   const BUNDLE_ORIGINAL_PRICE = 1125;
+  // ---------- المخزون ورقم الطلب والشحن ----------
+  const LOW_STOCK_LIMIT = 3;        // لو المتبقي ≤ الرقم ده بتظهر شارة "آخر قطع"
+  const ORDER_PREFIX = 'NJ';        // بداية رقم الطلب المرجعي (مثال: NJ-261202-K7QX)
+  const FREE_SHIPPING_FROM = 0;     // شحن مجاني لو إجمالي الطلب ≥ الرقم ده (0 = معطّل)
+  // ---------- الأقسام ----------
+  // المفتاح بيتكتب في category داخل كل منتج. أضف قسم جديد (جاكيتات، إكسسوارات...) من هنا.
+  const CATEGORIES = {
+    trousers: { ar: 'بناطيل', en: 'Trousers' },
+    jackets: { ar: 'جاكيتات', en: 'Jackets' },
+    accessories: { ar: 'إكسسوارات', en: 'Accessories' }
+  };
+  // ---------- أكواد الخصم ----------
+  // type: 'percent' (نسبة %) أو 'fixed' (مبلغ ثابت بالجنيه). minOrder (اختياري) = حد أدنى للطلب.
+  // الكود لازم يتكتب هنا بحروف كبيرة. ملحوظة: الأكواد بتتشيك في المتصفح فأي حد يقدر يشوفها؛
+  // مناسبة للحملات البسيطة، لكن الكود السري الحقيقي محتاج تحقق من سيرفر.
+  const DISCOUNT_CODES = {
+    WELCOME10: { type: 'percent', value: 10 },
+    SAVE50: { type: 'fixed', value: 50, minOrder: 300 }
+  };
+  // ---------- جداول المقاسات ----------
+  // المفتاح بيتكتب في sizeChart داخل المنتج. أول عمود في كل صف = اسم المقاس.
+  // الأرقام هنا أمثلة تجريبية، عدّلها بقياسات منتجاتك الحقيقية.
+  const SIZE_CHARTS = {
+    trousers: {
+      title: { ar: 'جدول مقاسات البناطيل', en: 'Trouser size chart' },
+      columns: [{ ar: 'المقاس', en: 'Size' }, { ar: 'الوسط (سم)', en: 'Waist (cm)' }, { ar: 'الورك (سم)', en: 'Hip (cm)' }, { ar: 'الطول (سم)', en: 'Length (cm)' }],
+      rows: [['30', '76', '98', '100'], ['32', '81', '102', '101'], ['34', '86', '106', '102'], ['36', '91', '110', '103']],
+      note: { ar: 'القياسات تقريبية وقد تختلف 1–2 سم.', en: 'Measurements are approximate and may vary by 1–2 cm.' }
+    },
+    jackets: {
+      title: { ar: 'جدول مقاسات الجاكيتات', en: 'Jacket size chart' },
+      columns: [{ ar: 'المقاس', en: 'Size' }, { ar: 'الصدر (سم)', en: 'Chest (cm)' }, { ar: 'الكتف (سم)', en: 'Shoulder (cm)' }, { ar: 'الطول (سم)', en: 'Length (cm)' }],
+      rows: [['S', '98', '44', '66'], ['M', '104', '46', '68'], ['L', '110', '48', '70'], ['XL', '116', '50', '72']],
+      note: { ar: 'القياسات تقريبية وقد تختلف 1–2 سم.', en: 'Measurements are approximate and may vary by 1–2 cm.' }
+    }
+  };
+  // مقاسات افتراضية فقط، المقاسات الفعلية بتتحدد لكل منتج من خلال sizes في PRODUCTS.
   const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 
   // أسعار الشحن التجريبية: عدّل المحافظات والأسعار هنا قبل نشر المتجر.
@@ -42,9 +83,9 @@
       skip: 'تخطي إلى المنتجات', brand: 'نجمي ستور', cur: 'جنيه', close: 'إغلاق',
       'nav.home': 'الرئيسية', 'nav.products': 'المنتجات', 'nav.offers': 'العروض', 'nav.about': 'عني', 'nav.contact': 'التواصل', 'nav.profile': 'حسابي',
       'nav.delivery': 'التوصيل', 'nav.reviews': 'آراء',
-      'hero.title': 'بناطيل قطن شبابية بـ', 'hero.lead': 'اختر اللون واطلب مباشرة على واتساب. توصيل سريع داخل مصر.',
+      'hero.title': 'أزياء عصرية بسعر', 'hero.lead': 'اختر منتجك واطلب مباشرة على واتساب. توصيل سريع داخل مصر.',
       'cta.order': 'اطلب على واتساب', 'cta.offers': 'شاهد العروض', 'products.title': 'منتجاتنا',
-      'products.sub': 'خمسة ألوان؛ تفاصيل اللون والمقاس والسعر موضحة في كل منتج.',
+      'products.sub': 'تفاصيل اللون والمقاس والسعر موضحة في كل منتج.',
       'products.search': 'ابحث عن منتج', 'products.search.placeholder': 'اكتب اسم اللون أو المنتج', 'products.filters': 'فلاتر المنتجات',
       'products.filter.color': 'اللون', 'products.filter.allColors': 'كل الألوان',
       'products.filter.size': 'المقاس المتاح', 'products.filter.allSizes': 'كل المقاسات',
@@ -52,8 +93,8 @@
       'card.details': 'التفاصيل', 'card.order': 'اطلب', 'offers.title': 'العروض',
       'size.help': 'المقاسات قد تختلف من موديل لآخر؛ اسألنا قبل الطلب.',
       'size.guide': 'اسأل عن المقاس على واتساب',
-      'offers.one.title': 'بنطلون واحد', 'offers.one.note': 'يختلف السعر حسب المنتج؛ راجع سعر اللون الذي تختاره.', 'offers.one.cta': 'اختر لونك',
-      'offers.five.title': '5 بناطيل', 'offers.five.note': '5 بناطيل بـ {price} جنيه. وفّر {saving} جنيه.', 'offers.five.cta': 'اطلب العرض',
+      'offers.one.title': 'قطعة واحدة', 'offers.one.note': 'السعر بيختلف حسب المنتج؛ راجع سعر المنتج اللي تختاره.', 'offers.one.cta': 'اختر منتجك',
+      'offers.five.title': 'عرض الـ5 قطع', 'offers.five.note': '5 قطع من منتجات العرض بـ {price} جنيه. وفّر {saving} جنيه (بيتحسب تلقائي في السلة).', 'offers.five.cta': 'اطلب العرض',
       'about.title': 'عن نجمي ستور', 'about.sub': 'نوفر ملابس بجودة عالية وأسعار مناسبة، ونتابع معك الطلب لحد ما يوصل.',
       'about.p1': 'منتجات أصلية 100%', 'about.p2': 'ضمان استرجاع الأموال', 'about.p3': 'توصيل سريع وآمن', 'about.p4': 'خدمة عملاء ممتازة',
       'delivery.title': 'التوصيل والاستبدال والاسترجاع',
@@ -77,8 +118,8 @@
       'cart.empty': 'سلتك فارغة الآن.', 'cart.added': 'تمت الإضافة إلى السلة.', 'cart.remove': 'إزالة',
       'cart.decrease': 'تقليل الكمية', 'cart.increase': 'زيادة الكمية', 'cart.item': 'قطعة', 'cart.color': 'اللون', 'cart.size': 'المقاس',
       'cart.each': 'سعر القطعة', 'cart.subtotal': 'المجموع',
-      'cart.bundle.title': 'قد يناسبك عرض الـ 5 بناطيل',
-      'cart.bundle.note': '5 بناطيل بـ {price} جنيه بدل {original} — وفّر {saving} جنيه. العرض منفصل عن إجمالي سلتك.',
+      'cart.bundle.title': 'قرّبت من عرض الـ5 قطع',
+      'cart.bundle.note': 'أضف {n} قطعة كمان من منتجات العرض واحصل على {qty} قطع بـ {price} جنيه بدل {original}.',
       'cart.bundle.cta': 'شاهد العرض',
       checkout: 'اطلب عبر واتساب', 'checkout.empty': 'أضف منتجات إلى السلة أولاً.', 'checkout.sent': 'تم فتح واتساب لإرسال طلبك.',
       'profile.eyebrow': 'مساحتك الخاصة', 'profile.title': 'ملفي الشخصي', 'profile.note': 'بياناتك محفوظة على هذا الجهاز فقط.',
@@ -90,18 +131,27 @@
       'profile.orders.empty': 'لا توجد طلبات سابقة بعد.', 'profile.empty': 'لا توجد عناصر هنا بعد.', 'order.date': 'التاريخ', 'order.remove': 'إزالة هذا الطلب',
       'select.color': 'اللون', 'select.size': 'المقاس', 'size.choose': 'اختر المقاس', 'aria.cart': 'فتح سلة التسوق', 'size.required': 'اختر المقاس أولاً.',
       aria: { swatches: 'اختر اللون', lang: 'Switch to English', theme: 'تبديل الوضع', menu: 'القائمة' },
-      msgProduct: (n, price, color, size, details) => `أهلاً نجمي ستور، عايز أطلب ${n} بسعر ${price} جنيه.\nاللون: ${color}\nالمقاس: ${size || 'هحدده معاكم'}\nالخامة: ${details}`,
+      'products.filter.category': 'القسم', 'products.filter.allCategories': 'كل الأقسام',
+      'delivery.cost': 'تكلفة التوصيل',
+      'qty.label': 'الكمية', 'stock.low': 'آخر قطع', 'stock.out': 'نفد', 'stock.limit': 'الكمية المتاحة من هذا المنتج محدودة.',
+      'size.chart': 'جدول المقاسات', 'share': 'مشاركة', 'share.copied': 'تم نسخ رابط المنتج.',
+      'cust.title': 'بيانات التوصيل', 'cust.name': 'الاسم', 'cust.phone': 'رقم الموبايل', 'cust.governorate': 'المحافظة', 'cust.address': 'العنوان بالتفصيل',
+      'cust.required': 'من فضلك أكمل بيانات التوصيل (الاسم، الموبايل، المحافظة، العنوان).', 'cust.phone.invalid': 'رقم الموبايل غير صحيح.',
+      'promo.label': 'كود الخصم', 'promo.apply': 'تطبيق', 'promo.applied': 'تم تطبيق الكود.', 'promo.invalid': 'الكود غير صحيح.',
+      'promo.min': 'الكود بيشتغل لما يوصل الطلب {min} جنيه.', 'promo.removed': 'تم إلغاء الكود.',
+      'sum.subtotal': 'مجموع المنتجات', 'sum.bundle': 'خصم عرض الـ5 قطع', 'sum.code': 'خصم الكود', 'sum.shipping': 'الشحن', 'sum.free': 'مجاني', 'sum.chooseGov': 'اختر المحافظة',
+      'order.ref': 'رقم الطلب',
       msgSize: (n) => `أهلاً نجمي ستور، ممكن تساعدوني أختار المقاس المناسب لـ ${n}؟`,
-      msgOffer: (price) => `أهلاً نجمي ستور، عايز عرض الـ 5 بناطيل بـ ${price} جنيه.\nالألوان والمقاسات: `,
+      msgOffer: (price) => `أهلاً نجمي ستور، عايز عرض الـ${BUNDLE_QTY} قطع بـ ${price} جنيه.\nالمنتجات والمقاسات: `,
       msgGeneral: 'أهلاً نجمي ستور، عندي استفسار.', langBtn: 'EN'
     },
     en: {
       skip: 'Skip to products', brand: 'Najmi Store', cur: 'EGP', close: 'Close',
       'nav.home': 'Home', 'nav.products': 'Products', 'nav.offers': 'Offers', 'nav.about': 'About', 'nav.contact': 'Contact', 'nav.profile': 'Profile',
       'nav.delivery': 'Delivery', 'nav.reviews': 'Reviews',
-      'hero.title': 'Cotton trousers for', 'hero.lead': 'Pick a colour and order straight on WhatsApp. Fast delivery across Egypt.',
+      'hero.title': 'Modern fashion for', 'hero.lead': 'Pick a product and order straight on WhatsApp. Fast delivery across Egypt.',
       'cta.order': 'Order on WhatsApp', 'cta.offers': 'See offers', 'products.title': 'Products',
-      'products.sub': 'Five colours; each product shows its own colour, available sizes, and price.',
+      'products.sub': 'Each product shows its own colour, available sizes, and price.',
       'products.search': 'Search products', 'products.search.placeholder': 'Type a product or colour', 'products.filters': 'Product filters',
       'products.filter.color': 'Colour', 'products.filter.allColors': 'All colours',
       'products.filter.size': 'Available size', 'products.filter.allSizes': 'All sizes',
@@ -109,8 +159,8 @@
       'card.details': 'Details', 'card.order': 'Order', 'offers.title': 'Offers',
       'size.help': 'Sizes may vary by style; ask us before ordering.',
       'size.guide': 'Ask about sizing on WhatsApp',
-      'offers.one.title': 'One pair', 'offers.one.note': 'Prices vary by product; check the price of your selected colour.', 'offers.one.cta': 'Pick a colour',
-      'offers.five.title': '5 pairs', 'offers.five.note': '5 pairs for {price} EGP. Save {saving} EGP.', 'offers.five.cta': 'Order the offer',
+      'offers.one.title': 'Single item', 'offers.one.note': 'Prices vary by product; check the price of the item you choose.', 'offers.one.cta': 'Pick a product',
+      'offers.five.title': '5-piece offer', 'offers.five.note': '5 offer items for {price} EGP. Save {saving} EGP (applied automatically in the cart).', 'offers.five.cta': 'Order the offer',
       'about.title': 'About Najmi Store', 'about.sub': 'Quality clothing at fair prices, and we stay with you until the order arrives.',
       'about.p1': '100% authentic products', 'about.p2': 'Money-back guarantee', 'about.p3': 'Fast, safe delivery', 'about.p4': 'Excellent customer service',
       'delivery.title': 'Delivery, exchanges & returns',
@@ -134,8 +184,8 @@
       'cart.empty': 'Your cart is empty.', 'cart.added': 'Added to your cart.', 'cart.remove': 'Remove',
       'cart.decrease': 'Decrease quantity', 'cart.increase': 'Increase quantity', 'cart.item': 'items', 'cart.color': 'Color', 'cart.size': 'Size',
       'cart.each': 'Unit price', 'cart.subtotal': 'Subtotal',
-      'cart.bundle.title': 'The 5-pair bundle may suit you',
-      'cart.bundle.note': '5 pairs for {price} EGP instead of {original} — save {saving} EGP. This offer is separate from your cart total.',
+      'cart.bundle.title': 'Close to the 5-piece offer',
+      'cart.bundle.note': 'Add {n} more offer item(s) to get {qty} pieces for {price} EGP instead of {original}.',
       'cart.bundle.cta': 'View the offer',
       checkout: 'Order via WhatsApp', 'checkout.empty': 'Add products to your cart first.', 'checkout.sent': 'WhatsApp opened to send your order.',
       'profile.eyebrow': 'Your space', 'profile.title': 'My profile', 'profile.note': 'Your information is saved on this device only.',
@@ -147,22 +197,163 @@
       'profile.orders.empty': 'No previous orders yet.', 'profile.empty': 'Nothing here yet.', 'order.date': 'Date', 'order.remove': 'Remove this order',
       'select.color': 'Color', 'select.size': 'Size', 'size.choose': 'Choose a size', 'aria.cart': 'Open shopping cart', 'size.required': 'Choose a size first.',
       aria: { swatches: 'Choose a colour', lang: 'Switch to Arabic', theme: 'Toggle theme', menu: 'Menu' },
-      msgProduct: (n, price, color, size, details) => `Hi Najmi Store, I'd like to order the ${n} (${price} EGP).\nColour: ${color}\nSize: ${size || 'I will confirm with you'}\nFabric: ${details}`,
+      'products.filter.category': 'Category', 'products.filter.allCategories': 'All categories',
+      'delivery.cost': 'Delivery cost',
+      'qty.label': 'Quantity', 'stock.low': 'Last few left', 'stock.out': 'Sold out', 'stock.limit': 'Only a limited quantity of this item is available.',
+      'size.chart': 'Size chart', 'share': 'Share', 'share.copied': 'Product link copied.',
+      'cust.title': 'Delivery details', 'cust.name': 'Name', 'cust.phone': 'Mobile number', 'cust.governorate': 'Governorate', 'cust.address': 'Full address',
+      'cust.required': 'Please complete your delivery details (name, mobile, governorate, address).', 'cust.phone.invalid': 'The mobile number looks invalid.',
+      'promo.label': 'Discount code', 'promo.apply': 'Apply', 'promo.applied': 'Code applied.', 'promo.invalid': 'This code is not valid.',
+      'promo.min': 'This code works for orders of {min} EGP or more.', 'promo.removed': 'Code removed.',
+      'sum.subtotal': 'Items total', 'sum.bundle': '5-piece offer discount', 'sum.code': 'Code discount', 'sum.shipping': 'Shipping', 'sum.free': 'Free', 'sum.chooseGov': 'Choose a governorate',
+      'order.ref': 'Order no.',
       msgSize: (n) => `Hi Najmi Store, can you help me choose the right size for the ${n}?`,
-      msgOffer: (price) => `Hi Najmi Store, I'd like the 5 trousers for ${price} EGP offer.\nColours and sizes: `,
+      msgOffer: (price) => `Hi Najmi Store, I'd like the ${BUNDLE_QTY}-piece offer for ${price} EGP.\nProducts and sizes: `,
       msgGeneral: 'Hi Najmi Store, I have a question.', langBtn: 'AR'
     }
   };
 
-  // بيانات المنتجات: عدّل اللون والمقاسات والسعر الحالي والسعر قبل الخصم لكل منتج بشكل مستقل.
+  // ============================================================
+  // كيف تضيف أو تعدّل منتج؟
+  // ------------------------------------------------------------
+  // • انسخ أي كتلة { ... } من القايمة تحت والصقها بعدها (ولا تنسى الفاصلة ,) وغيّر القيم.
+  // • كل منتج مستقل تمامًا: مقاساته وسعره ومخزونه وصورته.
+  // • المنتجات الموجودة تجريبية (صور وهمية في assets/img/product-01.jpg ... product-06.jpg).
+  //   لتبديل صورة: حط صورتك في نفس الفولدر بنفس اسم الملف (أو غيّر مسار img).
+  //
+  // الخانات:
+  //   id            معرّف فريد بالإنجليزي بدون مسافات. لا تغيّره بعد النشر (السلة والمفضلة معتمدة عليه).
+  //   category      القسم: لازم يكون مفتاح موجود في CATEGORIES فوق (trousers / jackets / accessories ...).
+  //   group         (اختياري) المنتجات اللي ليها نفس group بتظهر كخيارات (ألوان) جوه نافذة التفاصيل.
+  //                 لو مش موجود المنتج بيبقى لوحده.
+  //   img           مسار الصورة.
+  //   tint          لون الخلفية المميز للمنتج.
+  //   color         (اختياري) اسم اللون { ar, en }. احذفه لو مش مهم.
+  //   sizes         المقاسات المتاحة لهذا المنتج فقط. أمثلة:
+  //                   ['30', '32', '34', '36']   ['S', 'M', 'L']   ['Free Size']
+  //                   []  = منتج بدون مقاسات (إكسسوارات): الموقع مش هيطلب مقاس ولا يكتبه في الرسالة.
+  //   sizeChart     (اختياري) مفتاح من SIZE_CHARTS لعرض زر "جدول المقاسات".
+  //   price / originalPrice   السعر الحالي / السعر قبل الخصم (نفس الرقم = بدون خصم).
+  //   stock         (اختياري) المخزون. بدونه = غير محدود.
+  //                   بمقاسات:     stock: { M: 2, L: 0 }   (مقاس غير مذكور = غير محدود، 0 = نفد)
+  //                   بدون مقاسات: stock: 5
+  //                 لما يوصل ≤ LOW_STOCK_LIMIT بتظهر شارة "آخر قطع"، ولما يبقى 0 بتظهر "نفد".
+  //   bundle        (اختياري) true = المنتج داخل في عرض الـ5 قطع.
+  //   name / blurb  الاسم / وصف قصير (عربي وإنجليزي).
+  //   details       (اختياري) الخامة/التفاصيل. لو مش موجود بيستخدم DETAILS العام تحت.
+  // ============================================================
   const PRODUCTS = [
-    { id: 'white', img: 'assets/img/white.jpg', tint: '#ffffff', color: { ar: 'أبيض', en: 'White' }, sizes: ['S', 'M', 'L', 'XL', 'XXL'], price: 225, originalPrice: 225, name: { ar: 'بنطلون أبيض', en: 'White trouser' }, blurb: { ar: 'شبابي عصري بخامة ممتازة ومقاسات متعددة.', en: 'Modern youth cut, excellent fabric, multiple sizes.' } },
-    { id: 'black', img: 'assets/img/black.png', tint: '#1c1f26', color: { ar: 'أسود', en: 'Black' }, sizes: ['S', 'M', 'L', 'XL', 'XXL'], price: 225, originalPrice: 225, name: { ar: 'بنطلون أسود', en: 'Black trouser' }, blurb: { ar: 'شبابي عصري بخامة ممتازة ومقاسات متعددة.', en: 'Modern youth cut, excellent fabric, multiple sizes.' } },
-    { id: 'olive', img: 'assets/img/olive.png', tint: '#6f7342', color: { ar: 'زيتي', en: 'Olive' }, sizes: ['S', 'M', 'L', 'XL', 'XXL'], price: 225, originalPrice: 225, name: { ar: 'بنطلون زيتي', en: 'Olive trouser' }, blurb: { ar: 'مريح وأنيق لجميع المناسبات.', en: 'Comfortable and stylish for any occasion.' } },
-    { id: 'gray', img: 'assets/img/gray.png', tint: '#8b9199', color: { ar: 'رمادي', en: 'Gray' }, sizes: ['S', 'M', 'L', 'XL', 'XXL'], price: 225, originalPrice: 225, name: { ar: 'بنطلون رمادي', en: 'Gray trouser' }, blurb: { ar: 'ستايل عملي وجودة عالية.', en: 'Practical style and high quality.' } },
-    { id: 'mint', img: 'assets/img/mint.png', tint: '#8fd5b8', color: { ar: 'أخضر نعناعي', en: 'Mint Green' }, sizes: ['S', 'M', 'L', 'XL', 'XXL'], price: 225, originalPrice: 225, name: { ar: 'بنطلون Mint Green', en: 'Mint Green trouser' }, blurb: { ar: 'خامة قطنية مريحة.', en: 'Comfortable cotton fabric.' } }
+    {
+      id: 'trouser-black',                      // منتج تجريبي
+      category: 'trousers',
+      group: 'trouser',
+      img: 'assets/img/product-01.jpg',
+      tint: '#2b2f36',
+      color: { ar: 'أسود', en: 'Black' },
+      sizes: ['30', '32', '34', '36'],
+      sizeChart: 'trousers',
+      price: 225,
+      originalPrice: 225,
+      bundle: true,
+      name: { ar: 'بنطلون أسود', en: 'Black trouser' },
+      blurb: { ar: 'شبابي عصري بخامة ممتازة ومقاسات متعددة.', en: 'Modern youth cut, excellent fabric, multiple sizes.' }
+    },
+    {
+      id: 'trouser-olive',                      // منتج تجريبي (فيه مخزون قليل لتجربة الشارة)
+      category: 'trousers',
+      group: 'trouser',
+      img: 'assets/img/product-02.jpg',
+      tint: '#6f7342',
+      color: { ar: 'زيتي', en: 'Olive' },
+      sizes: ['30', '32', '34', '36'],
+      sizeChart: 'trousers',
+      stock: { '32': 2, '34': 8 },
+      price: 225,
+      originalPrice: 225,
+      bundle: true,
+      name: { ar: 'بنطلون زيتي', en: 'Olive trouser' },
+      blurb: { ar: 'مريح وأنيق لجميع المناسبات.', en: 'Comfortable and stylish for any occasion.' }
+    },
+    {
+      id: 'jacket-black',                       // منتج تجريبي (فيه خصم)
+      category: 'jackets',
+      group: 'jacket',
+      img: 'assets/img/product-03.jpg',
+      tint: '#1c1f26',
+      color: { ar: 'أسود', en: 'Black' },
+      sizes: ['S', 'M', 'L', 'XL'],
+      sizeChart: 'jackets',
+      price: 600,
+      originalPrice: 750,
+      name: { ar: 'جاكيت أسود', en: 'Black jacket' },
+      blurb: { ar: 'جاكيت عملي بقصة مريحة.', en: 'Practical jacket with a comfortable cut.' },
+      details: { ar: 'خامة سميكة وبطانة داخلية.', en: 'Thick fabric with an inner lining.' }
+    },
+    {
+      id: 'jacket-navy',                        // منتج تجريبي (مقاس S نفد)
+      category: 'jackets',
+      group: 'jacket',
+      img: 'assets/img/product-04.jpg',
+      tint: '#2d3f66',
+      color: { ar: 'كحلي', en: 'Navy' },
+      sizes: ['S', 'M', 'L', 'XL'],
+      sizeChart: 'jackets',
+      stock: { S: 0, M: 3 },
+      price: 600,
+      originalPrice: 750,
+      name: { ar: 'جاكيت كحلي', en: 'Navy jacket' },
+      blurb: { ar: 'جاكيت أنيق للخروجات اليومية.', en: 'Smart jacket for everyday outings.' },
+      details: { ar: 'خامة سميكة وبطانة داخلية.', en: 'Thick fabric with an inner lining.' }
+    },
+    {
+      id: 'cap-beige',                          // منتج تجريبي بدون مقاس (إكسسوار)
+      category: 'accessories',
+      img: 'assets/img/product-05.jpg',
+      tint: '#c9b8a0',
+      color: { ar: 'بيج', en: 'Beige' },
+      sizes: [],
+      stock: 2,
+      price: 120,
+      originalPrice: 120,
+      name: { ar: 'كاب بيج', en: 'Beige cap' },
+      blurb: { ar: 'كاب خفيف بمقاس واحد يناسب الجميع.', en: 'Light one-size cap that fits everyone.' },
+      details: { ar: 'قطن مع حزام خلفي قابل للتعديل.', en: 'Cotton with an adjustable back strap.' }
+    },
+    {
+      id: 'wallet-brown',                       // منتج تجريبي بدون مقاس (إكسسوار)
+      category: 'accessories',
+      img: 'assets/img/product-06.jpg',
+      tint: '#7a5a3c',
+      color: { ar: 'بني', en: 'Brown' },
+      sizes: [],
+      price: 90,
+      originalPrice: 110,
+      name: { ar: 'محفظة بني', en: 'Brown wallet' },
+      blurb: { ar: 'محفظة صغيرة عملية.', en: 'Small, practical wallet.' },
+      details: { ar: 'خامة صناعية بخياطة مقوّاة.', en: 'Synthetic material with reinforced stitching.' }
+    }
+    // مثال جاهز لمنتج جديد (شيل // من أوله وعدّل القيم):
+    // {
+    //   id: 'jacket-green',
+    //   category: 'jackets',
+    //   group: 'jacket',
+    //   img: 'assets/img/jacket-green.jpg',
+    //   tint: '#3f5b45',
+    //   color: { ar: 'أخضر', en: 'Green' },
+    //   sizes: ['M', 'L', 'XL'],
+    //   sizeChart: 'jackets',
+    //   stock: { M: 4, L: 10, XL: 0 },
+    //   price: 650,
+    //   originalPrice: 800,
+    //   name: { ar: 'جاكيت أخضر', en: 'Green jacket' },
+    //   blurb: { ar: 'جاكيت شتوي دافئ.', en: 'Warm winter jacket.' },
+    //   details: { ar: 'بطانة فرو.', en: 'Fleece lining.' }
+    // }
   ];
+  // النص العام للخامة/التفاصيل. يُستخدم لأي منتج مفيهوش details خاص بيه.
   const DETAILS = { ar: 'شروال سمر ميلتون، قطن 100%.', en: 'Summer Milton fabric, 100% cotton.' };
+  // يرجّع تفاصيل المنتج الخاصة لو موجودة، وإلا النص العام.
+  const productDetails = (product) => (product.details || DETAILS)[lang];
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
   const root = document.documentElement;
@@ -208,15 +399,64 @@
   let favorites = readList('najmi.favorites', (id) => validIds.has(id));
   let savedForLater = readList('najmi.saved', (id) => validIds.has(id));
   let orders = readList('najmi.orders', (order) => order && Number.isFinite(order.createdAt) && Array.isArray(order.items));
+  // كود الخصم المطبّق وبيانات العميل (محفوظين على جهازه فقط).
+  const findCode = (code) => (Object.prototype.hasOwnProperty.call(DISCOUNT_CODES, code) ? DISCOUNT_CODES[code] : null);
+  let promoCode = (storage.get('najmi.promo') || '').toUpperCase();
+  if (!findCode(promoCode)) promoCode = '';
+  let promoError = false;
+  const customer = { name: '', phone: '', governorate: '', address: '' };
+  try {
+    const savedCustomer = JSON.parse(storage.get('najmi.customer') || '{}');
+    Object.keys(customer).forEach((key) => { if (savedCustomer && typeof savedCustomer[key] === 'string') customer[key] = savedCustomer[key].slice(0, 300); });
+  } catch (error) { console.warn('Could not read saved customer details.', error); }
   const t = (key) => I18N[lang][key];
   const waLink = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
   const productFor = (id) => PRODUCTS.find((product) => product.id === id);
   const productName = (product) => product.name[lang];
-  const productColor = (product) => product.color[lang];
+  const productColor = (product) => (product.color ? product.color[lang] : '');
+  const hasSizes = (product) => Array.isArray(product.sizes) && product.sizes.length > 0;
+  const groupOf = (product) => product.group || product.id;
+  const categoryName = (product) => (CATEGORIES[product.category] ? CATEGORIES[product.category][lang] : '');
+  const toLatinDigits = (text) => String(text).replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 1632));
+  // المخزون: بدون stock = غير محدود. رقم = لمنتج بدون مقاسات. كائن = لكل مقاس.
+  const stockOf = (product, size = '') => {
+    const stock = product.stock;
+    if (stock === undefined || stock === null) return Infinity;
+    if (typeof stock === 'number') return stock;
+    const value = stock[size];
+    return Number.isFinite(value) ? value : Infinity;
+  };
+  const stockKeys = (product) => (hasSizes(product) ? product.sizes : ['']);
+  const isSoldOut = (product) => stockKeys(product).every((size) => stockOf(product, size) <= 0);
+  const isLowStock = (product) => !isSoldOut(product) && stockKeys(product).some((size) => {
+    const left = stockOf(product, size);
+    return left > 0 && left <= LOW_STOCK_LIMIT;
+  });
   const hasDiscount = (product) => product.originalPrice > product.price;
   const itemPrice = (item) => Number.isFinite(item.unitPrice) ? item.unitPrice : (productFor(item.productId) || { price: 0 }).price;
-  const productOrderMessage = (product, size = '') => I18N[lang].msgProduct(productName(product), product.price, productColor(product), size, DETAILS[lang]);
-  const sizeOptions = (selected = '', sizes = SIZES) => `<option value="" disabled ${selected ? '' : 'selected'}>${t('size.choose')}</option>${sizes.map((size) => `<option value="${size}" ${selected === size ? 'selected' : ''}>${size}</option>`).join('')}`;
+  // رسالة طلب منتج واحد (من كارت المنتج أو الصفحة الرئيسية). الأسطر بتتبني من بيانات المنتج نفسه:
+  // اللون والمقاس بيظهروا فقط لو المنتج ليه لون/مقاسات.
+  function productOrderMessage(product, size = '', quantity = 1, ref = '') {
+    const ar = lang === 'ar';
+    const lines = [ar ? `أهلاً نجمي ستور، عايز أطلب ${productName(product)}.` : `Hi Najmi Store, I'd like to order the ${productName(product)}.`];
+    if (ref) lines.push(`${t('order.ref')}: ${ref}`);
+    if (productColor(product)) lines.push(`${t('cart.color')}: ${productColor(product)}`);
+    if (hasSizes(product)) lines.push(`${t('cart.size')}: ${size || (ar ? 'هحدده معاكم' : 'I will confirm with you')}`);
+    lines.push(`${t('qty.label')}: ${quantity}`);
+    lines.push(`${t('cart.each')}: ${product.price} ${t('cur')}`);
+    lines.push(`${ar ? 'الإجمالي' : 'Total'}: ${product.price * quantity} ${t('cur')}`);
+    lines.push(`${ar ? 'التفاصيل' : 'Details'}: ${productDetails(product)}`);
+    return lines.join('\n');
+  }
+  // خيارات المقاس: لو اتمرر product بتعطّل المقاسات اللي نفدت.
+  const sizeOptions = (selected = '', product) => {
+    const sizes = product ? product.sizes : SIZES;
+    const options = sizes.map((size) => {
+      const out = product && stockOf(product, size) <= 0;
+      return `<option value="${size}" ${selected === size ? 'selected' : ''} ${out ? 'disabled' : ''}>${size}${out ? ` — ${t('stock.out')}` : ''}</option>`;
+    }).join('');
+    return `<option value="" disabled ${selected ? '' : 'selected'}>${t('size.choose')}</option>${options}`;
+  };
   const announce = (message) => {
     let notice = $('#store-notice');
     if (!notice) {
@@ -232,6 +472,23 @@
     clearTimeout(announce.timer);
     announce.timer = setTimeout(() => notice.classList.remove('visible'), 2600);
   };
+  // رسالة تظهر للعميل حتى لو نافذة (سلة/تفاصيل) مفتوحة فوق الصفحة.
+  const notify = (message) => {
+    announce(message);
+    if (dlg.open) dlgNotice(message);
+    if ($('#cart-dialog').open) showCartError(message);
+  };
+  function dlgNotice(message) {
+    const note = $('#dlg-stock');
+    note.textContent = message;
+    note.classList.add('is-error');
+    note.hidden = false;
+  }
+  function showCartError(message) {
+    const box = $('#cart-error');
+    box.textContent = message;
+    box.hidden = false;
+  }
   const persist = (key, data) => {
     if (!storage.set(key, JSON.stringify(data))) announce(lang === 'ar' ? 'تعذر حفظ البيانات على هذا الجهاز.' : 'Could not save data on this device.');
   };
@@ -281,39 +538,54 @@
   }
   // إنشاء خيارات البحث واللون والمقاس حسب بيانات المنتجات الحالية.
   function renderProductFilters() {
+    const categoryFilter = $('#filter-category');
     const colorFilter = $('#filter-color');
     const sizeFilter = $('#filter-size');
+    const selectedCategory = categoryFilter.value;
     const selectedColor = colorFilter.value;
     const selectedSize = sizeFilter.value;
+    categoryFilter.replaceChildren(new Option(t('products.filter.allCategories'), ''));
+    const categoryIds = [...new Set(PRODUCTS.map((product) => product.category).filter((id) => CATEGORIES[id]))];
+    categoryIds.forEach((id) => categoryFilter.add(new Option(CATEGORIES[id][lang], id)));
+    categoryFilter.value = categoryIds.includes(selectedCategory) ? selectedCategory : '';
+    // فلتر اللون بيجمع الألوان المتشابهة (أسود في جاكيت وبنطلون = خيار واحد).
     colorFilter.replaceChildren(new Option(t('products.filter.allColors'), ''));
-    PRODUCTS.forEach((product) => colorFilter.add(new Option(productColor(product), product.id)));
-    const sizes = [...new Set(PRODUCTS.flatMap((product) => product.sizes))];
+    const colors = new Map();
+    PRODUCTS.forEach((product) => { if (product.color) colors.set(product.color.en, product.color[lang]); });
+    colors.forEach((label, key) => colorFilter.add(new Option(label, key)));
+    colorFilter.value = colors.has(selectedColor) ? selectedColor : '';
+    const sizes = [...new Set(PRODUCTS.flatMap((product) => product.sizes || []))];
     sizeFilter.replaceChildren(new Option(t('products.filter.allSizes'), ''));
     sizes.forEach((size) => sizeFilter.add(new Option(size, size)));
-    colorFilter.value = PRODUCTS.some((product) => product.id === selectedColor) ? selectedColor : '';
     sizeFilter.value = sizes.includes(selectedSize) ? selectedSize : '';
     $('#product-search').setAttribute('aria-label', t('products.search'));
+    categoryFilter.setAttribute('aria-label', t('products.filter.category'));
     colorFilter.setAttribute('aria-label', t('products.filter.color'));
     sizeFilter.setAttribute('aria-label', t('products.filter.size'));
     $('.product-tools').setAttribute('aria-label', t('products.filters'));
   }
   function applyProductFilters() {
     const query = $('#product-search').value.trim().toLocaleLowerCase(lang === 'ar' ? 'ar' : 'en');
+    const category = $('#filter-category').value;
     const color = $('#filter-color').value;
     const size = $('#filter-size').value;
     let visible = 0;
     $$('.card', $('#grid')).forEach((card) => {
       const product = productFor(card.dataset.productId);
       if (!product) return;
-      const matchesQuery = `${productName(product)} ${productColor(product)} ${product.blurb[lang]}`.toLocaleLowerCase(lang === 'ar' ? 'ar' : 'en').includes(query);
-      const matchesColor = !color || product.id === color;
-      const matchesSize = !size || product.sizes.includes(size);
-      const matches = matchesQuery && matchesColor && matchesSize;
+      const matchesQuery = `${productName(product)} ${productColor(product)} ${categoryName(product)} ${product.blurb[lang]}`.toLocaleLowerCase(lang === 'ar' ? 'ar' : 'en').includes(query);
+      const matchesCategory = !category || product.category === category;
+      const matchesColor = !color || (product.color && product.color.en === color);
+      const matchesSize = !size || (hasSizes(product) && product.sizes.includes(size));
+      const matches = matchesQuery && matchesCategory && matchesColor && matchesSize;
       card.hidden = !matches;
       if (matches) {
         visible += 1;
         const sizeSelect = $('[data-size]', card);
-        if (size && product.sizes.includes(size)) sizeSelect.value = size;
+        if (sizeSelect && size && product.sizes.includes(size) && stockOf(product, size) > 0) {
+          sizeSelect.value = size;
+          sizeSelect.dispatchEvent(new Event('change'));
+        }
       }
     });
     $('#products-empty').hidden = visible > 0;
@@ -328,6 +600,11 @@
     });
     select.value = DEMO_SHIPPING_RATES.some((governorate) => governorate.id === selected) ? selected : '';
     select.setAttribute('aria-label', t('delivery.governorate'));
+    // نفس قايمة المحافظات في نموذج بيانات التوصيل داخل السلة.
+    const cartSelect = $('#cust-governorate');
+    cartSelect.replaceChildren(new Option(t('delivery.choose'), ''));
+    DEMO_SHIPPING_RATES.forEach((governorate) => cartSelect.add(new Option(governorate[lang], governorate.id)));
+    cartSelect.value = DEMO_SHIPPING_RATES.some((governorate) => governorate.id === customer.governorate) ? customer.governorate : '';
     renderShippingEstimate();
   }
   function renderShippingEstimate() {
@@ -353,7 +630,6 @@
       .replace('{original}', String(BUNDLE_ORIGINAL_PRICE))
       .replace('{saving}', String(saving));
     $('#offers-five-note').textContent = bundleNote('offers.five.note');
-    $('#cart-bundle-note').textContent = bundleNote('cart.bundle.note');
   }
   function updateSizeHelp(product) {
     $('#dlg-size-help').href = waLink(I18N[lang].msgSize(productName(product)));
@@ -419,24 +695,43 @@
       card.className = 'card reveal';
       card.dataset.productId = product.id;
       card.style.setProperty('--tint', product.tint);
+      const sized = hasSizes(product);
+      const soldOut = isSoldOut(product);
+      const chart = product.sizeChart && SIZE_CHARTS[product.sizeChart];
+      const stockBadge = soldOut
+        ? `<span class="stock-badge is-out">${t('stock.out')}</span>`
+        : (isLowStock(product) ? `<span class="stock-badge">${t('stock.low')}</span>` : '');
       card.innerHTML = `
         <div class="card-media">
           <button class="card-art noimg-host" type="button" aria-label="${name}"><img loading="lazy" alt="${name}" width="480" height="480"></button>
+          ${stockBadge}
           <button class="card-heart" type="button" aria-pressed="false" data-favorite="${product.id}"><span aria-hidden="true">♥</span></button>
+          <button class="card-share" type="button" data-share="${product.id}" aria-label="${t('share')}" title="${t('share')}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button>
           <button class="card-save" type="button" data-save="${product.id}" aria-label="${t('save.later')}">♡</button>
         </div>
         <div class="card-body">
           <h3>${name}</h3><p>${product.blurb[lang]}</p>
-          <p class="card-color"><span>${t('select.color')}: </span><strong>${productColor(product)}</strong></p>
+          ${productColor(product) ? `<p class="card-color"><span>${t('select.color')}: </span><strong>${productColor(product)}</strong></p>` : ''}
           <p class="card-price"><strong>${product.price}</strong> ${t('cur')} <s ${hasDiscount(product) ? '' : 'hidden'}>${product.originalPrice}</s></p>
-          <div class="card-size-heading">
+          ${sized ? `<div class="card-size-heading">
             <label class="card-size-label" for="size-${product.id}">${t('select.size')}</label>
-            <a class="size-guide-link" target="_blank" rel="noopener" href="${waLink(I18N[lang].msgSize(name))}">${t('size.guide')}</a>
+            <span class="size-links">
+              ${chart ? `<button class="size-guide-link" type="button" data-size-chart>${t('size.chart')}</button>` : ''}
+              <a class="size-guide-link" target="_blank" rel="noopener" href="${waLink(I18N[lang].msgSize(name))}">${t('size.guide')}</a>
+            </span>
           </div>
           <p class="size-help">${t('size.help')}</p>
-          <select class="card-size" id="size-${product.id}" data-size="${product.id}" required>${sizeOptions('', product.sizes)}</select>
+          <select class="card-size" id="size-${product.id}" data-size="${product.id}" required>${sizeOptions('', product)}</select>` : ''}
+          <div class="card-qty">
+            <span class="card-qty-label">${t('qty.label')}</span>
+            <div class="quantity-control">
+              <button class="quantity-btn" type="button" data-qty="-1" aria-label="${t('cart.decrease')}">−</button>
+              <span data-qty-value aria-live="polite">1</span>
+              <button class="quantity-btn" type="button" data-qty="1" aria-label="${t('cart.increase')}">+</button>
+            </div>
+          </div>
           <div class="card-actions">
-            <button class="btn btn-primary btn-sm" type="button" data-add="${product.id}">${t('cart.add')}</button>
+            <button class="btn btn-primary btn-sm" type="button" data-add="${product.id}" ${soldOut ? 'disabled' : ''}>${t('cart.add')}</button>
             <button class="btn btn-ghost btn-sm btn-details" type="button" data-details="${product.id}">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
               <span>${t('card.details')}</span>
@@ -450,28 +745,39 @@
       const favoriteButton = $('[data-favorite]', card);
       syncFavoriteButton(favoriteButton, product.id);
       syncSavedButton($('[data-save]', card), product.id);
-      $('[data-add]', card).addEventListener('click', () => {
-        const sizeSelect = $('[data-size]', card);
-        if (!sizeSelect.value) {
-          sizeSelect.focus();
-          announce(t('size.required'));
-          return;
-        }
-        addToCart(product, sizeSelect.value);
-      });
-      const orderLink = $('[data-wa-order]', card);
       const sizeField = $('[data-size]', card);
-      // يحدّث رابط واتساب بالمقاس المختار (يدعم الضغط المطوّل/فتح في تبويب جديد).
-      const syncOrderLink = () => { orderLink.href = waLink(productOrderMessage(product, sizeField.value)); };
-      sizeField.addEventListener('change', syncOrderLink);
-      orderLink.addEventListener('click', (event) => {
-        if (!sizeField.value) {
-          event.preventDefault();
+      const qtyValue = $('[data-qty-value]', card);
+      const orderLink = $('[data-wa-order]', card);
+      let quantity = 1;
+      const chosenSize = () => (sized && sizeField ? sizeField.value : '');
+      // رابط واتساب بيتحدّث بالمقاس والكمية المختارين (ويتولّد له رقم طلب لحظة الضغط).
+      const syncOrderLink = () => { orderLink.href = waLink(productOrderMessage(product, chosenSize(), quantity)); };
+      const setQuantity = (value) => {
+        quantity = Math.max(1, Math.min(99, value));
+        qtyValue.textContent = String(quantity);
+        syncOrderLink();
+      };
+      $$('[data-qty]', card).forEach((button) => button.addEventListener('click', () => setQuantity(quantity + Number(button.dataset.qty))));
+      if (sizeField) sizeField.addEventListener('change', syncOrderLink);
+      const chartButton = $('[data-size-chart]', card);
+      if (chartButton) chartButton.addEventListener('click', () => openSizeChart(product));
+      $('[data-share]', card).addEventListener('click', () => shareProduct(product));
+      $('[data-add]', card).addEventListener('click', () => {
+        if (sized && !sizeField.value) {
           sizeField.focus();
           announce(t('size.required'));
           return;
         }
-        syncOrderLink();
+        if (addToCart(product, chosenSize(), quantity)) setQuantity(1);
+      });
+      orderLink.addEventListener('click', (event) => {
+        const size = chosenSize();
+        if (soldOut) { event.preventDefault(); announce(t('stock.out')); return; }
+        if (sized && !size) { event.preventDefault(); sizeField.focus(); announce(t('size.required')); return; }
+        if (quantity > stockOf(product, size)) { event.preventDefault(); announce(t('stock.limit')); return; }
+        const ref = makeOrderRef();
+        orderLink.href = waLink(productOrderMessage(product, size, quantity, ref));
+        recordOrder(ref, [{ productId: product.id, size, quantity, unitPrice: product.price }], product.price * quantity);
       });
       $('[data-details]', card).addEventListener('click', () => openDialog(product));
       $('.card-art', card).addEventListener('click', () => openDialog(product));
@@ -486,25 +792,42 @@
     const previousSize = dlg.open ? $('#dlg-size').value : '';
     activeProduct = product;
     const name = productName(product);
+    const sized = hasSizes(product);
     dlg.style.setProperty('--tint', product.tint);
     setImg($('#dlg-img'), product.img, name);
     $('#dlg-name').textContent = name;
-    $('#dlg-desc').textContent = `${product.blurb[lang]} ${DETAILS[lang]}`;
+    $('#dlg-desc').textContent = `${product.blurb[lang]} ${productDetails(product)}`;
     $('#dlg-price').textContent = String(product.price);
     $('#dlg-original-price').textContent = String(product.originalPrice);
     $('#dlg-original-price').hidden = !hasDiscount(product);
+    // المقاس: بيختفي بالكامل للمنتجات اللي sizes فيها فاضية (إكسسوارات).
+    const keepSize = sized && product.sizes.includes(previousSize) && stockOf(product, previousSize) > 0 ? previousSize : '';
     const sizeSelect = $('#dlg-size');
-    sizeSelect.innerHTML = sizeOptions(product.sizes.includes(previousSize) ? previousSize : '', product.sizes);
+    sizeSelect.innerHTML = sizeOptions(keepSize, product);
+    sizeSelect.value = keepSize;
+    sizeSelect.required = sized;
+    sizeSelect.hidden = !sized;
+    $('#dlg-size-label').hidden = !sized;
+    $('.size-guidance', dlg).hidden = !sized;
+    $('#dlg-size-chart').hidden = !(product.sizeChart && SIZE_CHARTS[product.sizeChart]);
+    // خيارات اللون: المنتجات اللي ليها نفس group بس. لو منتج لوحده بيختفي الاختيار.
+    const variants = PRODUCTS.filter((variant) => groupOf(variant) === groupOf(product));
     const colorSelect = $('#dlg-color');
     colorSelect.replaceChildren();
-    PRODUCTS.forEach((variant) => {
+    variants.forEach((variant) => {
       const option = document.createElement('option');
       option.value = variant.id;
       option.textContent = productName(variant);
       colorSelect.appendChild(option);
     });
     colorSelect.value = product.id;
-    $('#dlg-size').value = product.sizes.includes(previousSize) ? previousSize : '';
+    colorSelect.hidden = variants.length < 2;
+    $('#dlg-color-label').hidden = variants.length < 2;
+    const stockNote = $('#dlg-stock');
+    stockNote.classList.remove('is-error');
+    stockNote.hidden = !(isSoldOut(product) || isLowStock(product));
+    stockNote.textContent = isSoldOut(product) ? t('stock.out') : t('stock.low');
+    $('#dlg-add').disabled = isSoldOut(product);
     updateSizeHelp(product);
     syncFavoriteButton($('#dlg-favorite'), product.id);
     syncSavedButton($('#dlg-save'), product.id);
@@ -518,15 +841,87 @@
   function selectedVariant() {
     return productFor($('#dlg-color').value) || activeProduct;
   }
-  function addToCart(product, size) {
-    if (!product.sizes.includes(size)) {
-      announce(t('size.required'));
+  // جدول المقاسات: بيتبني من SIZE_CHARTS حسب sizeChart الخاص بالمنتج.
+  function openSizeChart(product) {
+    const chart = product.sizeChart && SIZE_CHARTS[product.sizeChart];
+    if (!chart) return;
+    $('#size-chart-title').textContent = chart.title[lang];
+    const table = $('#size-chart-table');
+    table.replaceChildren();
+    const headRow = table.createTHead().insertRow();
+    chart.columns.forEach((column) => {
+      const cell = document.createElement('th');
+      cell.scope = 'col';
+      cell.textContent = column[lang];
+      headRow.appendChild(cell);
+    });
+    const body = table.createTBody();
+    chart.rows.forEach((values) => {
+      const row = body.insertRow();
+      values.forEach((value, index) => {
+        const cell = document.createElement(index === 0 ? 'th' : 'td');
+        if (index === 0) cell.scope = 'row';
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+    });
+    $('#size-chart-note').textContent = chart.note ? chart.note[lang] : '';
+    const dialog = $('#size-chart-dialog');
+    if (!dialog.open) dialog.showModal();
+  }
+  // مشاركة رابط المنتج: قايمة المشاركة في الموبايل، أو نسخ الرابط في الكمبيوتر.
+  const productUrl = (product) => `${location.href.split('#')[0].split('?')[0]}?product=${encodeURIComponent(product.id)}`;
+  async function shareProduct(product) {
+    const url = productUrl(product);
+    const title = `${productName(product)} — ${t('brand')}`;
+    try {
+      if (navigator.share) { await navigator.share({ title, text: title, url }); return; }
+    } catch (error) {
+      if (error && error.name === 'AbortError') return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      notify(t('share.copied'));
+    } catch (error) {
+      window.prompt(t('share'), url);
+    }
+  }
+  // رقم طلب مرجعي: بادئة + تاريخ اليوم + 4 حروف عشوائية (بدون حروف متشابهة).
+  function makeOrderRef() {
+    const now = new Date();
+    const pad = (value) => String(value).padStart(2, '0');
+    const day = `${String(now.getFullYear()).slice(2)}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const bytes = new Uint32Array(4);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+    else for (let index = 0; index < bytes.length; index += 1) bytes[index] = Math.floor(Math.random() * 4294967296);
+    return `${ORDER_PREFIX}-${day}-${Array.from(bytes, (value) => alphabet[value % alphabet.length]).join('')}`;
+  }
+  function recordOrder(ref, items, total) {
+    orders = [{ ref, createdAt: Date.now(), total, items: items.map((item) => ({ ...item })) }, ...orders].slice(0, 50);
+    persist('najmi.orders', orders);
+    renderShoppingData();
+  }
+  function addToCart(product, size, quantity = 1) {
+    const sized = hasSizes(product);
+    if (sized && !product.sizes.includes(size)) {
+      notify(t('size.required'));
       return false;
     }
-    const normalizedSize = size;
+    const normalizedSize = sized ? size : '';
+    const limit = stockOf(product, normalizedSize);
     const existing = cart.find((item) => item.productId === product.id && item.size === normalizedSize);
-    if (existing) existing.quantity = Math.min(99, existing.quantity + 1);
-    else cart.push({ productId: product.id, size: normalizedSize, quantity: 1, unitPrice: product.price });
+    const inCart = existing ? existing.quantity : 0;
+    if (limit <= 0) {
+      notify(t('stock.out'));
+      return false;
+    }
+    if (inCart + quantity > limit) {
+      notify(t('stock.limit'));
+      return false;
+    }
+    if (existing) existing.quantity = Math.min(99, existing.quantity + quantity);
+    else cart.push({ productId: product.id, size: normalizedSize, quantity: Math.min(99, quantity), unitPrice: product.price });
     persist('najmi.cart', cart);
     renderShoppingData();
     announce(t('cart.added'));
@@ -547,6 +942,11 @@
   function changeQuantity(itemIndex, amount) {
     const item = cart[itemIndex];
     if (!item) return;
+    const product = productFor(item.productId);
+    if (amount > 0 && product && item.quantity + amount > stockOf(product, item.size)) {
+      notify(t('stock.limit'));
+      return;
+    }
     item.quantity += amount;
     if (item.quantity <= 0) cart.splice(itemIndex, 1);
     else item.quantity = Math.min(99, item.quantity);
@@ -597,7 +997,7 @@
       const name = document.createElement('h3');
       name.textContent = productName(product);
       const variant = document.createElement('p');
-      variant.textContent = `${t('cart.color')}: ${productColor(product)} · ${t('cart.size')}: ${item.size || '—'}`;
+      variant.textContent = [productColor(product) && `${t('cart.color')}: ${productColor(product)}`, item.size && `${t('cart.size')}: ${item.size}`].filter(Boolean).join(' · ') || categoryName(product);
       const price = document.createElement('strong');
       price.className = 'cart-row-price';
       price.textContent = `${t('cart.each')}: ${itemPrice(item)} ${t('cur')} · ${t('cart.subtotal')}: ${itemPrice(item) * item.quantity} ${t('cur')}`;
@@ -664,20 +1064,21 @@
       sizeSelect.className = 'card-size profile-size';
       sizeSelect.required = true;
       sizeSelect.setAttribute('aria-label', `${t('select.size')}: ${productName(product)}`);
-      sizeSelect.innerHTML = sizeOptions('', product.sizes);
+      sizeSelect.innerHTML = sizeOptions('', product);
       const moveButton = makeButton(t('save.move'), 'btn btn-primary btn-sm', () => {
-        if (!product.sizes.includes(sizeSelect.value)) {
+        if (hasSizes(product) && !product.sizes.includes(sizeSelect.value)) {
           sizeSelect.focus();
           announce(t('size.required'));
           return;
         }
-        if (addToCart(product, sizeSelect.value) && kind === 'saved') {
+        if (addToCart(product, hasSizes(product) ? sizeSelect.value : '') && kind === 'saved') {
           savedForLater = savedForLater.filter((savedId) => savedId !== product.id);
           persist('najmi.saved', savedForLater);
           renderShoppingData();
         }
       });
-      actions.append(sizeSelect, moveButton);
+      if (hasSizes(product)) actions.append(sizeSelect);
+      actions.append(moveButton);
       const removeLabel = kind === 'favorites' ? t('favorite.remove') : t('save.remove');
       actions.appendChild(makeButton(t('cart.remove'), 'text-action', () => {
         const list = kind === 'favorites' ? favorites : savedForLater;
@@ -707,12 +1108,21 @@
       date.dateTime = new Date(order.createdAt).toISOString();
       date.textContent = `${t('order.date')}: ${new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(order.createdAt)}`;
       row.appendChild(date);
+      if (order.ref) {
+        const ref = document.createElement('strong');
+        ref.className = 'order-ref';
+        ref.textContent = `${t('order.ref')}: ${order.ref}`;
+        row.appendChild(ref);
+      }
       const list = document.createElement('ul');
       (Array.isArray(order.items) ? order.items : []).forEach((item) => {
         const line = document.createElement('li');
         const product = productFor(item.productId);
         const name = product ? productName(product) : item.productId;
-        line.textContent = `${t('cart.color')}: ${product ? productColor(product) : name}${item.size ? ` · ${t('cart.size')}: ${item.size}` : ''} · ${t('cart.each')}: ${itemPrice(item)} ${t('cur')} × ${item.quantity} — ${t('cart.subtotal')}: ${itemPrice(item) * item.quantity} ${t('cur')}`;
+        const parts = [product ? productName(product) : name];
+        if (product && productColor(product)) parts.push(`${t('cart.color')}: ${productColor(product)}`);
+        if (item.size) parts.push(`${t('cart.size')}: ${item.size}`);
+        line.textContent = `${parts.join(' · ')} · ${t('cart.each')}: ${itemPrice(item)} ${t('cur')} × ${item.quantity} — ${t('cart.subtotal')}: ${itemPrice(item) * item.quantity} ${t('cur')}`;
         list.appendChild(line);
       });
       const total = document.createElement('strong');
@@ -726,7 +1136,85 @@
     });
   }
   // إجمالي السلة يعتمد على السعر المحفوظ لكل منتج وقت إضافته.
-  function cartTotal() { return cart.reduce((total, item) => total + itemPrice(item) * item.quantity, 0); }
+  // حساب السلة: مجموع المنتجات ← خصم عرض الـ5 قطع ← كود الخصم ← الشحن حسب المحافظة.
+  function pricing() {
+    const subtotal = cart.reduce((total, item) => total + itemPrice(item) * item.quantity, 0);
+    const units = [];
+    cart.forEach((item) => {
+      const product = productFor(item.productId);
+      if (product && product.bundle) for (let index = 0; index < item.quantity; index += 1) units.push(itemPrice(item));
+    });
+    units.sort((a, b) => b - a);
+    const bundleCount = Math.floor(units.length / BUNDLE_QTY);
+    let bundleDiscount = 0;
+    for (let group = 0; group < bundleCount; group += 1) {
+      const groupTotal = units.slice(group * BUNDLE_QTY, (group + 1) * BUNDLE_QTY).reduce((a, b) => a + b, 0);
+      bundleDiscount += Math.max(0, groupTotal - BUNDLE_PRICE);
+    }
+    const afterBundle = subtotal - bundleDiscount;
+    const promo = promoCode ? findCode(promoCode) : null;
+    let codeDiscount = 0;
+    if (promo && afterBundle >= (promo.minOrder || 0)) {
+      codeDiscount = Math.min(afterBundle, promo.type === 'percent' ? Math.round(afterBundle * promo.value / 100) : promo.value);
+    }
+    const afterDiscounts = afterBundle - codeDiscount;
+    const governorate = DEMO_SHIPPING_RATES.find((item) => item.id === customer.governorate) || null;
+    let shipping = governorate ? governorate.price : 0;
+    if (governorate && FREE_SHIPPING_FROM > 0 && afterDiscounts >= FREE_SHIPPING_FROM) shipping = 0;
+    return { subtotal, bundleCount, bundleDiscount, codeDiscount, governorate, shipping, eligible: units.length, total: afterDiscounts + shipping };
+  }
+  function cartTotal() { return pricing().total; }
+  // تفاصيل الإجمالي داخل السلة + تلميح العرض + حالة كود الخصم.
+  function renderSummary() {
+    const details = pricing();
+    const box = $('#cart-breakdown');
+    box.replaceChildren();
+    const addRow = (label, value, className = '') => {
+      const line = document.createElement('div');
+      line.className = `sum-row ${className}`.trim();
+      const name = document.createElement('span');
+      name.textContent = label;
+      const amount = document.createElement('strong');
+      amount.textContent = value;
+      line.append(name, amount);
+      box.appendChild(line);
+    };
+    addRow(t('sum.subtotal'), `${details.subtotal} ${t('cur')}`);
+    if (details.bundleDiscount > 0) addRow(`${t('sum.bundle')}${details.bundleCount > 1 ? ` ×${details.bundleCount}` : ''}`, `−${details.bundleDiscount} ${t('cur')}`, 'sum-discount');
+    if (details.codeDiscount > 0) addRow(`${t('sum.code')} (${promoCode})`, `−${details.codeDiscount} ${t('cur')}`, 'sum-discount');
+    addRow(t('sum.shipping'), details.governorate ? (details.shipping === 0 ? t('sum.free') : `${details.shipping} ${t('cur')}`) : t('sum.chooseGov'));
+    const hint = $('#cart-bundle');
+    const remainder = details.eligible % BUNDLE_QTY;
+    hint.hidden = details.eligible === 0 || remainder === 0;
+    if (!hint.hidden) {
+      $('#cart-bundle-note').textContent = t('cart.bundle.note')
+        .replace('{n}', String(BUNDLE_QTY - remainder))
+        .replace('{qty}', String(BUNDLE_QTY))
+        .replace('{price}', String(BUNDLE_PRICE))
+        .replace('{original}', String(BUNDLE_ORIGINAL_PRICE));
+    }
+    const status = $('#promo-status');
+    const promo = promoCode ? findCode(promoCode) : null;
+    status.classList.remove('is-error', 'is-ok');
+    if (promo && details.codeDiscount > 0) {
+      status.textContent = t('promo.applied');
+      status.classList.add('is-ok');
+    } else if (promo) {
+      status.textContent = t('promo.min').replace('{min}', String(promo.minOrder || 0));
+      status.classList.add('is-error');
+    } else if (promoError) {
+      status.textContent = t('promo.invalid');
+      status.classList.add('is-error');
+    } else status.textContent = '';
+  }
+  function applyPromo() {
+    const code = $('#promo-input').value.trim().toUpperCase();
+    promoError = Boolean(code) && !findCode(code);
+    promoCode = findCode(code) ? code : '';
+    storage.set('najmi.promo', promoCode);
+    if (!code) announce(t('promo.removed'));
+    renderShoppingData();
+  }
   function renderShoppingData() {
     const count = cart.reduce((total, item) => total + item.quantity, 0);
     $('#cart-count').textContent = String(count);
@@ -744,7 +1232,7 @@
     previousCartCount = count;
     renderCartItems($('#cart-items'));
     renderCartItems($('#profile-cart'), true);
-    $('#cart-bundle').hidden = count === 0 || count >= 5;
+    renderSummary();
     $('#cart-total').textContent = `${cartTotal()} ${t('cur')}`;
     $('#profile-cart-total').textContent = `${cartTotal()} ${t('cur')}`;
     renderSavedProducts($('#profile-favorites'), favorites, 'favorites');
@@ -755,32 +1243,77 @@
     syncFavoriteButton($('#dlg-favorite'), activeProduct.id);
     syncSavedButton($('#dlg-save'), selectedVariant().id);
   }
-  function orderMessage() {
+  // رسالة الطلب من السلة: رقم الطلب + المنتجات + تفاصيل الحساب + بيانات العميل.
+  function orderMessage(ref, details) {
+    const ar = lang === 'ar';
     const lines = cart.map((item) => {
       const product = productFor(item.productId);
-      const name = productName(product);
-      const size = item.size || (lang === 'ar' ? 'غير محدد' : 'Not specified');
-      return `• ${name} | ${t('cart.color')}: ${productColor(product)} | ${t('cart.size')}: ${size} | ${t('cart.each')}: ${itemPrice(item)} ${t('cur')} | ${lang === 'ar' ? 'الكمية' : 'Qty'}: ${item.quantity} | ${t('cart.subtotal')}: ${itemPrice(item) * item.quantity} ${t('cur')}`;
+      const parts = [productName(product)];
+      if (productColor(product)) parts.push(`${t('cart.color')}: ${productColor(product)}`);
+      if (item.size) parts.push(`${t('cart.size')}: ${item.size}`);
+      parts.push(`${t('cart.each')}: ${itemPrice(item)} ${t('cur')}`, `${t('qty.label')}: ${item.quantity}`, `${t('cart.subtotal')}: ${itemPrice(item) * item.quantity} ${t('cur')}`);
+      return `• ${parts.join(' | ')}`;
     });
-    const heading = lang === 'ar' ? 'أهلاً نجمي ستور، أريد طلب المنتجات التالية:' : 'Hello Najmi Store, I would like to order:';
-    const total = lang === 'ar' ? 'الإجمالي' : 'Total';
-    return `${heading}\n${lines.join('\n')}\n\n${total}: ${cartTotal()} ${t('cur')}`;
+    const summary = [`${t('sum.subtotal')}: ${details.subtotal} ${t('cur')}`];
+    if (details.bundleDiscount > 0) summary.push(`${t('sum.bundle')}: −${details.bundleDiscount} ${t('cur')}`);
+    if (details.codeDiscount > 0) summary.push(`${t('sum.code')} (${promoCode}): −${details.codeDiscount} ${t('cur')}`);
+    summary.push(`${t('sum.shipping')} (${details.governorate[lang]}): ${details.shipping === 0 ? t('sum.free') : `${details.shipping} ${t('cur')}`}`);
+    summary.push(`${ar ? 'الإجمالي المطلوب' : 'Total due'}: ${details.total} ${t('cur')}`);
+    const info = [
+      `${t('cust.name')}: ${customer.name.trim()}`,
+      `${t('cust.phone')}: ${toLatinDigits(customer.phone).trim()}`,
+      `${t('cust.governorate')}: ${details.governorate[lang]}`,
+      `${t('cust.address')}: ${customer.address.trim()}`
+    ];
+    const heading = ar ? 'أهلاً نجمي ستور، أريد طلب المنتجات التالية:' : 'Hello Najmi Store, I would like to order:';
+    return [
+      `${heading}\n${t('order.ref')}: ${ref}`,
+      lines.join('\n'),
+      summary.join('\n'),
+      `${ar ? 'بيانات العميل' : 'Customer details'}:\n${info.join('\n')}`
+    ].join('\n\n');
+  }
+  function openCartDialog() {
+    const dialog = $('#cart-dialog');
+    if (!dialog.open) dialog.showModal();
+  }
+  // بيانات التوصيل مطلوبة قبل إرسال الطلب (الاسم، الموبايل، المحافظة، العنوان).
+  function validateCustomer() {
+    const required = [['name', '#cust-name'], ['phone', '#cust-phone'], ['governorate', '#cust-governorate'], ['address', '#cust-address']];
+    const missing = required.find(([key]) => !String(customer[key] || '').trim());
+    if (missing) {
+      openCartDialog();
+      $(missing[1]).focus();
+      notify(t('cust.required'));
+      return false;
+    }
+    const digits = toLatinDigits(customer.phone).replace(/\D/g, '');
+    if (digits.length < 10 || digits.length > 15) {
+      openCartDialog();
+      $('#cust-phone').focus();
+      notify(t('cust.phone.invalid'));
+      return false;
+    }
+    return true;
   }
   function checkout() {
-    if (!cart.length) { announce(t('checkout.empty')); return; }
-    if (cart.some((item) => {
+    if (!cart.length) { notify(t('checkout.empty')); return; }
+    const invalid = cart.some((item) => {
       const product = productFor(item.productId);
-      return !product || !product.sizes.includes(item.size);
-    })) { announce(t('size.required')); return; }
-    const opened = window.open(waLink(orderMessage()), '_blank');
+      return !product || (hasSizes(product) && !product.sizes.includes(item.size));
+    });
+    if (invalid) { notify(t('size.required')); return; }
+    if (cart.some((item) => item.quantity > stockOf(productFor(item.productId), item.size))) { notify(t('stock.limit')); return; }
+    if (!validateCustomer()) return;
+    const details = pricing();
+    const ref = makeOrderRef();
+    const opened = window.open(waLink(orderMessage(ref, details)), '_blank');
     if (!opened) {
-      announce(lang === 'ar' ? 'تعذر فتح واتساب. تحقق من إعدادات النوافذ المنبثقة.' : 'WhatsApp could not open. Check your pop-up settings.');
+      notify(lang === 'ar' ? 'تعذر فتح واتساب. تحقق من إعدادات النوافذ المنبثقة.' : 'WhatsApp could not open. Check your pop-up settings.');
       return;
     }
     opened.opener = null;
-    orders = [{ createdAt: Date.now(), total: cartTotal(), items: cart.map((item) => ({ ...item })) }, ...orders].slice(0, 50);
-    persist('najmi.orders', orders);
-    renderShoppingData();
+    recordOrder(ref, cart, details.total);
     announce(t('checkout.sent'));
   }
 
@@ -804,7 +1337,7 @@
     $('#dlg-close').setAttribute('aria-label', t('close'));
     $('#swatches').setAttribute('aria-label', aria.swatches);
     $('#nav').setAttribute('aria-label', lang === 'ar' ? 'القائمة الرئيسية' : 'Main navigation');
-    $('#dlg-size').innerHTML = sizeOptions($('#dlg-size').value, activeProduct.sizes);
+    $('#dlg-size').innerHTML = sizeOptions($('#dlg-size').value, activeProduct);
     renderProductFilters();
     renderShippingRates();
     $('#offer-order').href = waLink(I18N[lang].msgOffer(BUNDLE_PRICE));
@@ -867,42 +1400,48 @@
   $('#profile-checkout').addEventListener('click', checkout);
   $('#cart-bundle-link').addEventListener('click', () => $('#cart-dialog').close());
   $('#product-search').addEventListener('input', applyProductFilters);
+  $('#filter-category').addEventListener('change', applyProductFilters);
   $('#filter-color').addEventListener('change', applyProductFilters);
   $('#filter-size').addEventListener('change', applyProductFilters);
   $('#filters-clear').addEventListener('click', () => {
     $('#product-search').value = '';
+    $('#filter-category').value = '';
     $('#filter-color').value = '';
     $('#filter-size').value = '';
     applyProductFilters();
   });
   $('#shipping-governorate').addEventListener('change', renderShippingEstimate);
   $('#dlg-add').addEventListener('click', () => {
+    const product = selectedVariant();
     const sizeSelect = $('#dlg-size');
-    if (!sizeSelect.value) {
+    if (hasSizes(product) && !sizeSelect.value) {
       sizeSelect.focus();
-      announce(t('size.required'));
+      notify(t('size.required'));
       return;
     }
-    if (addToCart(selectedVariant(), sizeSelect.value)) dlg.close();
+    if (addToCart(product, hasSizes(product) ? sizeSelect.value : '')) dlg.close();
   });
+  $('#dlg-share').addEventListener('click', () => shareProduct(selectedVariant()));
+  $('#dlg-size-chart').addEventListener('click', () => openSizeChart(selectedVariant()));
+  $('#size-chart-close').addEventListener('click', () => $('#size-chart-dialog').close());
+  $('#size-chart-dialog').addEventListener('click', (event) => { if (event.target === $('#size-chart-dialog')) $('#size-chart-dialog').close(); });
+  // بيانات التوصيل وكود الخصم: بتتحفظ على جهاز العميل وتتبعت مع الطلب.
+  [['name', '#cust-name'], ['phone', '#cust-phone'], ['address', '#cust-address']].forEach(([key, selector]) => {
+    $(selector).addEventListener('input', () => { customer[key] = $(selector).value; persist('najmi.customer', customer); });
+  });
+  $('#cust-governorate').addEventListener('change', () => {
+    customer.governorate = $('#cust-governorate').value;
+    persist('najmi.customer', customer);
+    renderShoppingData();
+  });
+  $('#promo-apply').addEventListener('click', applyPromo);
+  $('#promo-input').addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); applyPromo(); } });
+  $('#cart-dialog').addEventListener('input', () => { $('#cart-error').hidden = true; });
+  $('#cart-dialog').addEventListener('close', () => { $('#cart-error').hidden = true; });
   $('#dlg-favorite').addEventListener('click', () => toggleFavorite(selectedVariant().id));
   $('#dlg-save').addEventListener('click', () => { toggleSaved(selectedVariant().id); dlg.close(); });
-  $('#dlg-color').addEventListener('change', () => {
-    const product = selectedVariant();
-    activeProduct = product;
-    dlg.style.setProperty('--tint', product.tint);
-    setImg($('#dlg-img'), product.img, productName(product));
-    $('#dlg-name').textContent = productName(product);
-    $('#dlg-desc').textContent = `${product.blurb[lang]} ${DETAILS[lang]}`;
-    $('#dlg-price').textContent = String(product.price);
-    $('#dlg-original-price').textContent = String(product.originalPrice);
-    $('#dlg-original-price').hidden = !hasDiscount(product);
-    const previousSize = $('#dlg-size').value;
-    $('#dlg-size').innerHTML = sizeOptions(product.sizes.includes(previousSize) ? previousSize : '', product.sizes);
-    updateSizeHelp(product);
-    syncFavoriteButton($('#dlg-favorite'), product.id);
-    syncSavedButton($('#dlg-save'), product.id);
-  });
+  // تغيير الخيار (اللون) بيعيد بناء النافذة على المنتج المختار ويحتفظ بالمقاس لو متاح.
+  $('#dlg-color').addEventListener('change', () => openDialog(selectedVariant()));
   dlg.addEventListener('close', restoreDialogScroll);
   dlg.addEventListener('click', (event) => { if (event.target === dlg) dlg.close(); });
   $('#dlg-close').addEventListener('click', () => dlg.close());
@@ -940,9 +1479,16 @@
   }
 
   $('#year').textContent = new Date().getFullYear();
+  $('#cust-name').value = customer.name;
+  $('#cust-phone').value = customer.phone;
+  $('#cust-address').value = customer.address;
+  $('#promo-input').value = promoCode;
   buildSwatches();
   applyTheme();
   applyLang();
   initReveal();
   if (location.hash === '#profile') showProfile(true);
+  // رابط مشاركة المنتج (?product=id) بيفتح تفاصيله مباشرة.
+  const sharedProduct = productFor(new URLSearchParams(location.search).get('product'));
+  if (sharedProduct) openDialog(sharedProduct);
 })();

@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>نجمي ستور | Najmi Store</title>
-  <meta name="description" content="Najmi Store — بناطيل قطن شبابية بجودة عالية وأسعار مناسبة. اطلب على واتساب وتوصيل داخل مصر.">
+  <meta name="description" content="Najmi Store — أزياء وإكسسوارات بجودة عالية وأسعار مناسبة. اطلب على واتساب وتوصيل داخل مصر.">
   <meta name="theme-color" content="#1F4BFF">
   <meta property="og:title" content="نجمي ستور | Najmi Store">
-  <meta property="og:description" content="بناطيل قطن شبابية بـ 225 جنيه. اطلب على واتساب.">
-  <meta property="og:image" content="assets/img/black.png">
+  <meta property="og:description" content="أزياء وإكسسوارات بجودة عالية. اطلب على واتساب.">
+  <meta property="og:image" content="assets/img/product-01.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
@@ -58,8 +58,8 @@
     <!-- قسم البداية: يتغير السعر تلقائيًا مع المنتج المختار في واجهة العرض. -->
     <section class="hero" id="top">
       <div class="hero-copy">
-        <h1 id="hero-title" data-i18n="hero.title">بناطيل قطن شبابية بـ 225 جنيه</h1>
-        <p class="lead" data-i18n="hero.lead">اختر اللون واطلب مباشرة على واتساب. توصيل سريع داخل مصر.</p>
+        <h1 id="hero-title" data-i18n="hero.title">أزياء عصرية بسعر 225 جنيه</h1>
+        <p class="lead" data-i18n="hero.lead">اختر منتجك واطلب مباشرة على واتساب. توصيل سريع داخل مصر.</p>
         <p class="price-line">
           <strong id="hero-price">225</strong>
           <span data-i18n="cur">جنيه</span>
@@ -105,15 +105,15 @@
       </header>
       <div class="offers">
         <article class="offer">
-          <h3 data-i18n="offers.one.title">بنطلون واحد</h3>
+          <h3 data-i18n="offers.one.title">قطعة واحدة</h3>
           <p class="offer-price"><strong id="offer-one-price">225</strong> <span data-i18n="cur">جنيه</span> <s id="offer-one-original-price" hidden>225</s></p>
-          <p class="offer-note" data-i18n="offers.one.note">خصم 10% على السعر الأصلي.</p>
-          <a class="btn btn-ghost" href="#products" data-i18n="offers.one.cta">اختر طقمك</a>
+          <p class="offer-note" data-i18n="offers.one.note">السعر بيختلف حسب المنتج؛ راجع سعر المنتج اللي تختاره.</p>
+          <a class="btn btn-ghost" href="#products" data-i18n="offers.one.cta">اختر منتجك</a>
         </article>
         <article class="offer offer-best">
-          <h3 data-i18n="offers.five.title">5 بناطيل</h3>
+          <h3 data-i18n="offers.five.title">عرض الـ5 قطع</h3>
           <p class="offer-price"><strong id="offer-five-price">1000</strong> <span data-i18n="cur">جنيه</span> <s id="offer-five-original-price">1125</s></p>
-          <p id="offers-five-note" class="offer-note" data-i18n="offers.five.note">5 بناطيل بـ 1000 جنيه. وفّر 125 جنيه.</p>
+          <p id="offers-five-note" class="offer-note" data-i18n="offers.five.note">5 قطع من منتجات العرض بـ 1000 جنيه. وفّر 125 جنيه.</p>
           <a id="offer-order" class="btn btn-light" href="#" target="_blank" rel="noopener">
             <span class="ico ico-wa" aria-hidden="true"></span>
             <span data-i18n="offers.five.cta">اطلب العرض</span>
@@ -123,16 +123,20 @@
     </section>
 
 
-    <!-- قسم المنتجات: بيانات كل لون ومقاس وسعر مستقلة في مصفوفة PRODUCTS داخل script.js. -->
+    <!-- قسم المنتجات: بيانات كل منتج (قسم/مقاسات/سعر/مخزون) مستقلة في مصفوفة PRODUCTS داخل script.js. -->
     <section class="block" id="products" aria-labelledby="h-products">
       <header class="block-head">
         <h2 id="h-products" data-i18n="products.title">منتجاتنا</h2>
-        <p data-i18n="products.sub">خمسة ألوان؛ تفاصيل اللون والمقاس والسعر موضحة في كل منتج.</p>
+        <p data-i18n="products.sub">تفاصيل اللون والمقاس والسعر موضحة في كل منتج.</p>
       </header>
       <div class="product-tools" aria-label="Product filters">
         <label class="product-search">
           <span data-i18n="products.search">ابحث عن منتج</span>
           <input id="product-search" type="search" data-i18n-placeholder="products.search.placeholder" placeholder="اكتب اسم اللون أو المنتج">
+        </label>
+        <label>
+          <span data-i18n="products.filter.category">القسم</span>
+          <select id="filter-category" aria-label="Filter by category"></select>
         </label>
         <label>
           <span data-i18n="products.filter.color">اللون</span>
@@ -283,15 +287,36 @@
   <dialog id="cart-dialog" class="cart-dialog" aria-labelledby="cart-dialog-title">
     <div class="cart-dialog-head"><h2 id="cart-dialog-title" data-i18n="cart.title">السلة</h2><button id="cart-close" class="chip" type="button" data-i18n="close">إغلاق</button></div>
     <div id="cart-items" class="cart-items"></div>
-    <!-- اقتراح باقة الخمسة داخل السلة، وسعر الباقة معرف في أعلى script.js. -->
+    <!-- تلميح عرض الـ5 قطع داخل السلة (الخصم بيتحسب تلقائي)، وسعر الباقة معرف في أعلى script.js. -->
     <aside id="cart-bundle" class="cart-bundle" hidden>
       <div>
-        <h3 data-i18n="cart.bundle.title">قد يناسبك عرض الـ 5 بناطيل</h3>
-        <p id="cart-bundle-note" data-i18n="cart.bundle.note">5 بناطيل بـ 1000 جنيه بدل 1125 — وفّر 125 جنيه. العرض منفصل عن إجمالي سلتك.</p>
+        <h3 data-i18n="cart.bundle.title">قرّبت من عرض الـ5 قطع</h3>
+        <p id="cart-bundle-note"></p>
       </div>
       <a class="btn btn-light" href="#offers" id="cart-bundle-link" data-i18n="cart.bundle.cta">شاهد العرض</a>
     </aside>
+    <!-- بيانات التوصيل: بتتحفظ على جهاز العميل وبتتبعت مع الطلب على واتساب. -->
+    <section class="cart-section customer-fields" aria-labelledby="cust-title">
+      <h3 id="cust-title" data-i18n="cust.title">بيانات التوصيل</h3>
+      <div class="field-grid">
+        <label><span data-i18n="cust.name">الاسم</span><input id="cust-name" type="text" autocomplete="name" maxlength="80"></label>
+        <label><span data-i18n="cust.phone">رقم الموبايل</span><input id="cust-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr"></label>
+        <label class="field-wide"><span data-i18n="cust.governorate">المحافظة</span><select id="cust-governorate"></select></label>
+        <label class="field-wide"><span data-i18n="cust.address">العنوان بالتفصيل</span><textarea id="cust-address" rows="2" autocomplete="street-address" maxlength="250"></textarea></label>
+      </div>
+    </section>
+    <!-- كود الخصم: الأكواد معرّفة في DISCOUNT_CODES داخل script.js. -->
+    <section class="cart-section promo-box" aria-labelledby="promo-title">
+      <h3 id="promo-title" data-i18n="promo.label">كود الخصم</h3>
+      <div class="promo-row">
+        <input id="promo-input" type="text" autocomplete="off" autocapitalize="characters" maxlength="24" dir="ltr">
+        <button id="promo-apply" class="btn btn-ghost btn-sm" type="button" data-i18n="promo.apply">تطبيق</button>
+      </div>
+      <p id="promo-status" class="promo-status" aria-live="polite"></p>
+    </section>
+    <div id="cart-breakdown" class="cart-breakdown"></div>
     <div class="cart-summary"><span data-i18n="cart.total">الإجمالي</span><strong id="cart-total"></strong></div>
+    <p id="cart-error" class="cart-error" role="alert" hidden></p>
     <div class="cart-dialog-actions"><button id="cart-clear" class="btn btn-ghost" type="button" data-i18n="cart.clear">إفراغ السلة</button><button id="cart-checkout" class="btn btn-primary" type="button" data-i18n="checkout">اطلب عبر واتساب</button></div>
   </dialog>
 
@@ -305,21 +330,31 @@
       <p id="dlg-desc"></p>
       <p class="dlg-price"><strong id="dlg-price">225</strong> <span data-i18n="cur">جنيه</span> <s id="dlg-original-price" hidden>225</s></p>
       <div class="variant-fields">
-        <label for="dlg-color" data-i18n="select.color">اللون</label>
+        <label id="dlg-color-label" for="dlg-color" data-i18n="select.color">اللون</label>
         <select id="dlg-color"></select>
-        <label for="dlg-size" data-i18n="select.size">المقاس</label>
+        <label id="dlg-size-label" for="dlg-size" data-i18n="select.size">المقاس</label>
         <select id="dlg-size" required></select>
       </div>
       <div class="size-guidance">
         <p data-i18n="size.help">المقاسات قد تختلف من موديل لآخر؛ اسألنا قبل الطلب.</p>
         <a id="dlg-size-help" target="_blank" rel="noopener" data-i18n="size.guide">اسأل عن المقاس على واتساب</a>
+        <button id="dlg-size-chart" class="size-guide-link" type="button" data-i18n="size.chart" hidden>جدول المقاسات</button>
       </div>
+      <p id="dlg-stock" class="stock-note" hidden></p>
       <div class="dlg-actions">
         <button id="dlg-add" class="btn btn-primary" type="button" data-i18n="cart.add">أضف للسلة</button>
         <button id="dlg-favorite" class="btn btn-ghost favorite-toggle" type="button" aria-pressed="false" data-i18n="favorite.add">أضف للمفضلة</button>
         <button id="dlg-save" class="btn btn-ghost" type="button" data-i18n="save.later">احفظ لوقت لاحق</button>
+        <button id="dlg-share" class="btn btn-ghost" type="button" data-i18n="share">مشاركة</button>
       </div>
     </div>
+  </dialog>
+
+  <!-- نافذة جدول المقاسات: بيانات الجداول في SIZE_CHARTS داخل script.js. -->
+  <dialog id="size-chart-dialog" class="cart-dialog chart-dialog" aria-labelledby="size-chart-title">
+    <div class="cart-dialog-head"><h2 id="size-chart-title"></h2><button id="size-chart-close" class="chip" type="button" data-i18n="close">إغلاق</button></div>
+    <div class="chart-scroll"><table id="size-chart-table" class="chart-table"></table></div>
+    <p id="size-chart-note" class="chart-note"></p>
   </dialog>
 
   <script src="script.js"></script>
