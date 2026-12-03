@@ -1635,3 +1635,110 @@ body {
   .image-zoom-prev { inset-inline-start: 6px; }
   .image-zoom-next { inset-inline-end: 6px; }
 }
+
+/* ============ طبقة الحركة والتحسينات البصرية (بتشتغل مع motion.js) ============ */
+.scroll-progress {
+  position: fixed; inset: 0 0 auto 0; z-index: 120; height: 3px; pointer-events: none;
+  background: linear-gradient(90deg, var(--brand), #22c55e, var(--brand)); background-size: 200% 100%;
+  transform: scaleX(0); transform-origin: 0 50%; animation: progress-flow 4s linear infinite;
+}
+html[dir="rtl"] .scroll-progress { transform-origin: 100% 50%; }
+@keyframes progress-flow { to { background-position: -200% 0; } }
+
+.site-header { transition: box-shadow .3s ease, background-color .3s ease, padding .3s ease, -webkit-backdrop-filter .3s ease, backdrop-filter .3s ease; }
+.site-header.is-scrolled { box-shadow: 0 10px 34px rgba(23, 32, 51, .12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+.site-header nav a, .site-header .nav a { position: relative; }
+.site-header nav a::after, .site-header .nav a::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: -4px; height: 2px; border-radius: 2px;
+  background: var(--brand); transform: scaleX(0); transform-origin: center; transition: transform .28s cubic-bezier(.2, .8, .2, 1);
+}
+.site-header nav a:hover::after, .site-header .nav a:hover::after { transform: scaleX(1); }
+
+.to-top {
+  position: fixed; z-index: 90; inset-block-end: 22px; inset-inline-end: 22px; width: 46px; height: 46px; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); cursor: pointer; box-shadow: var(--shadow-soft);
+  opacity: 0; transform: translateY(16px) scale(.8); pointer-events: none; transition: opacity .3s ease, transform .3s cubic-bezier(.2, .8, .2, 1), background-color .2s ease;
+}
+.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.to-top:hover { background: var(--brand); color: var(--on-brand); transform: translateY(-3px); }
+.to-top svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* الهيرو */
+.hero { position: relative; isolation: isolate; }
+@media (max-width: 760px) { .hero-orb { display: none; } }
+.hero-orb { position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; filter: blur(46px); opacity: .55; will-change: transform; }
+.hero-orb-a { width: 280px; height: 280px; top: -70px; inset-inline-start: 8%; background: #5b83ff; animation: orb-a 14s ease-in-out infinite alternate; }
+.hero-orb-b { width: 220px; height: 220px; bottom: -60px; inset-inline-end: 12%; background: #22c55e; opacity: .32; animation: orb-b 17s ease-in-out infinite alternate; }
+.hero-orb-c { width: 160px; height: 160px; top: 38%; inset-inline-end: 42%; background: #a78bfa; opacity: .3; animation: orb-a 19s ease-in-out infinite alternate-reverse; }
+@keyframes orb-a { from { transform: translate(0, 0) scale(1); } to { transform: translate(60px, 40px) scale(1.25); } }
+@keyframes orb-b { from { transform: translate(0, 0) scale(1.1); } to { transform: translate(-70px, -30px) scale(.9); } }
+.motion-on .hero .stage { transform: translate3d(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -12px), 0); transition: transform .25s ease-out; }
+.motion-on .hero .hero-copy { transform: translate3d(calc(var(--px, 0) * 8px), calc(var(--py, 0) * 6px), 0); transition: transform .25s ease-out; }
+.hero-copy h1 { background: linear-gradient(100deg, #fff 20%, #bcd0ff 45%, #fff 70%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: hero-copy-arrive .68s cubic-bezier(.16, 1, .3, 1) .08s both, title-shine 6s ease-in-out 1s infinite; }
+@media (max-width: 760px) { .hero-copy h1 { animation: none; } }
+@keyframes title-shine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+
+/* عناوين الأقسام */
+.motion-on .block-head h2::after { transform: scaleX(0); transform-origin: right; transition: transform .7s cubic-bezier(.2, .8, .2, 1) .15s; }
+html[dir="ltr"].motion-on .block-head h2::after { transform-origin: left; }
+.motion-on .block-head.in-view h2::after { transform: scaleX(1); }
+
+/* ظهور تدريجي متتابع لكل الكروت (مش بس أول صف) */
+.card.reveal:nth-child(4n + 2) { transition-delay: .07s; }
+.card.reveal:nth-child(4n + 3) { transition-delay: .14s; }
+.card.reveal:nth-child(4n + 4) { transition-delay: .21s; }
+.card.reveal:nth-child(4n + 1) { transition-delay: 0s; }
+
+/* ميل الكروت وإضاءة الماوس */
+.card, .offer { transform-style: preserve-3d; }
+.card.is-tilting, .offer.is-tilting { transform: perspective(900px) translateY(-7px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition-duration: .12s; }
+.card::before, .offer::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--brand) 14%, transparent), transparent 62%);
+}
+.card, .offer { position: relative; }
+.card.is-tilting::before, .offer.is-tilting::before { opacity: 1; }
+.card > *, .offer > * { position: relative; z-index: 1; }
+.card-media { position: relative; }
+
+/* شارة آخر قطع بتنبض */
+.stock-badge:not(.is-out)::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-end: 7px; border-radius: 50%; background: #e08a00; animation: dot-pulse 1.4s ease-out infinite; }
+@keyframes dot-pulse { 0% { box-shadow: 0 0 0 0 rgba(224, 138, 0, .55); } 100% { box-shadow: 0 0 0 9px rgba(224, 138, 0, 0); } }
+
+/* الأزرار: لمعة + موجة */
+.btn { position: relative; overflow: hidden; }
+.btn-primary::after, .offer-best .btn::after {
+  content: ""; position: absolute; inset-block: 0; inset-inline-start: -60%; width: 40%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .38), transparent); transform: skewX(-20deg); animation: btn-shine 5.5s ease-in-out infinite;
+}
+@keyframes btn-shine { 0%, 55% { inset-inline-start: -60%; } 80%, 100% { inset-inline-start: 140%; } }
+.btn:active { transform: scale(.97); }
+.ripple { position: absolute; border-radius: 50%; pointer-events: none; background: currentColor; opacity: .22; transform: scale(0); animation: ripple-out .6s ease-out forwards; }
+@keyframes ripple-out { to { transform: scale(1); opacity: 0; } }
+.chip, .quantity-btn { position: relative; overflow: hidden; }
+
+/* السلة */
+.cart-bump { animation: cart-bump .6s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes cart-bump { 0% { transform: scale(1); } 35% { transform: scale(1.14) rotate(-4deg); } 65% { transform: scale(.96) rotate(3deg); } 100% { transform: scale(1); } }
+.fly-ghost { position: fixed; z-index: 300; object-fit: cover; pointer-events: none; box-shadow: 0 14px 34px rgba(0, 0, 0, .3); will-change: transform; }
+.sum-row, .cart-item { animation: rise .35s ease both; }
+
+/* حقول الإدخال */
+.cart-dialog input:focus, .cart-dialog select:focus, .cart-dialog textarea:focus, .product-tools input:focus, .product-tools select:focus {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent); border-color: var(--brand); transition: box-shadow .2s ease, border-color .2s ease;
+}
+.product-tools input, .product-tools select { transition: box-shadow .2s ease, border-color .2s ease; }
+
+/* بنر العرض الأفضل: لمعة تعدّي بشكل دوري */
+.offer-best { overflow: hidden; }
+.offer-best::after {
+  content: ""; position: absolute; inset-block: 0; inset-inline-start: -50%; width: 35%; z-index: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .16), transparent); transform: skewX(-18deg); animation: offer-sweep 7s ease-in-out 1.5s infinite;
+}
+@keyframes offer-sweep { 0%, 60% { inset-inline-start: -50%; } 100% { inset-inline-start: 150%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress, .hero-orb, .hero-copy h1, .btn-primary::after, .offer-best .btn::after, .offer-best::after, .stock-badge::before, .cart-bump, .sum-row, .cart-item { animation: none !important; }
+  .hero-copy h1 { -webkit-text-fill-color: currentColor; background: none; }
+  .to-top, .card, .offer { transition: none; }
+}
