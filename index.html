@@ -83,11 +83,10 @@
   <main>
     <p class="demo-site-notice" role="note" data-i18n="demo.notice">تنبيه: الموقع ده تجريبي للعرض فقط. المنتجات والأسعار وبيانات التوصيل غير حقيقية. من فضلك ما تبعتش طلب شراء.</p>
     <aside class="visitor-counter" aria-live="polite">
-      <svg class="visitor-counter-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/>
-        <circle cx="12" cy="12" r="2.5"/>
-      </svg>
-      <span data-i18n="visitor.label">عدد الزيارات</span>
+      <span class="visitor-counter-label" dir="rtl">
+        <span data-i18n="visitor.label">زيارة الموقع</span>
+        <span class="visitor-counter-dot" aria-hidden="true"></span>
+      </span>
       <strong id="visitor-count">جارٍ التحميل...</strong>
     </aside>
     <aside class="campaign-banner" aria-labelledby="campaign-message">
