@@ -18,7 +18,6 @@ create table if not exists public.products (
   sizes text[] not null default '{}',
   price numeric(12, 2) not null check (price >= 0),
   original_price numeric(12, 2) not null check (original_price >= price),
-  bundle_eligible boolean not null default false,
   is_active boolean not null default false,
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
@@ -62,6 +61,12 @@ create table if not exists public.store_settings (
   updated_at timestamptz not null default now()
 );
 
+insert into public.store_settings (key, value)
+values
+  ('offer_quantity', '3'::jsonb),
+  ('offer_discount', '50'::jsonb)
+on conflict (key) do nothing;
+
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
   order_ref text not null unique,
@@ -72,7 +77,7 @@ create table if not exists public.orders (
   governorate_id text not null references public.shipping_rates(id),
   delivery_address text not null,
   subtotal numeric(12, 2) not null check (subtotal >= 0),
-  bundle_discount numeric(12, 2) not null default 0 check (bundle_discount >= 0),
+  offer_discount numeric(12, 2) not null default 0 check (offer_discount >= 0),
   code_discount numeric(12, 2) not null default 0 check (code_discount >= 0),
   discount_code text references public.discount_codes(code),
   shipping_cost numeric(12, 2) not null check (shipping_cost >= 0),
@@ -81,6 +86,24 @@ create table if not exists public.orders (
   confirmed_at timestamptz,
   cancelled_at timestamptz
 );
+
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'orders'
+      and column_name = 'bundle_discount'
+  ) and not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'orders'
+      and column_name = 'offer_discount'
+  ) then
+    alter table public.orders rename column bundle_discount to offer_discount;
+  end if;
+end;
+$$;
 
 create table if not exists public.order_items (
   id uuid primary key default gen_random_uuid(),
@@ -93,7 +116,6 @@ create table if not exists public.order_items (
   size text not null default '',
   quantity integer not null check (quantity > 0),
   unit_price numeric(12, 2) not null check (unit_price >= 0),
-  bundle_eligible boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -275,10 +297,9 @@ declare
   order_ref text;
   lines jsonb := '[]'::jsonb;
   subtotal numeric(12, 2) := 0;
-  bundle_prices numeric[] := array[]::numeric[];
-  bundle_qty integer;
-  bundle_price numeric(12, 2);
-  bundle_discount numeric(12, 2) := 0;
+  offer_quantity integer;
+  offer_discount_per_group numeric(12, 2);
+  offer_discount numeric(12, 2) := 0;
   code_discount numeric(12, 2) := 0;
   shipping_cost numeric(12, 2);
   free_shipping_from numeric(12, 2);
@@ -286,10 +307,7 @@ declare
   total numeric(12, 2);
   discount_code text;
   normalized_phone text;
-  bundle_units integer;
-  bundle_group integer;
-  bundle_index integer;
-  bundle_total numeric(12, 2);
+  eligible_units integer := 0;
 begin
   normalized_phone := regexp_replace(
     translate(trim(coalesce(p_customer_phone, '')), '٠١٢٣٤٥٦٧٨٩', '0123456789'),
@@ -329,18 +347,18 @@ begin
   end if;
 
   select (value #>> '{}')::integer
-  into bundle_qty
-  from public.store_settings where key = 'bundle_qty';
-  bundle_qty := coalesce(bundle_qty, 0);
-  if bundle_qty < 0 then raise exception 'Bundle quantity setting is invalid'; end if;
+  into offer_quantity
+  from public.store_settings where key = 'offer_quantity';
+  if offer_quantity is null or offer_quantity < 1 then
+    raise exception 'Offer quantity setting must be a positive integer';
+  end if;
 
   select (value #>> '{}')::numeric
-  into bundle_price
-  from public.store_settings where key = 'bundle_price';
-  if bundle_qty > 0 and bundle_price is null then
-    raise exception 'Bundle price must be configured when bundle quantity is enabled';
+  into offer_discount_per_group
+  from public.store_settings where key = 'offer_discount';
+  if offer_discount_per_group is null or offer_discount_per_group < 0 then
+    raise exception 'Offer discount setting must be non-negative';
   end if;
-  bundle_price := coalesce(bundle_price, 0);
 
   select (value #>> '{}')::numeric
   into free_shipping_from
@@ -362,7 +380,7 @@ begin
 
     select
       p.id, p.name_ar, p.name_en, p.color_ar, p.color_en,
-      p.price, p.bundle_eligible, inventory.quantity
+      p.price, inventory.quantity
     into product
     from public.products as p
     join public.product_inventory as inventory
@@ -378,11 +396,7 @@ begin
     end if;
 
     subtotal := subtotal + product.price * item.quantity;
-    if product.bundle_eligible then
-      for bundle_index in 1..item.quantity loop
-        bundle_prices := array_append(bundle_prices, product.price);
-      end loop;
-    end if;
+    eligible_units := eligible_units + item.quantity;
 
     lines := lines || jsonb_build_array(jsonb_build_object(
       'product_id', product.id,
@@ -392,25 +406,14 @@ begin
       'color_en', product.color_en,
       'size', item.size,
       'quantity', item.quantity,
-      'unit_price', product.price,
-      'bundle_eligible', product.bundle_eligible
+      'unit_price', product.price
     ));
   end loop;
 
-  select coalesce(array_agg(unit_price order by unit_price desc), array[]::numeric[])
-  into bundle_prices
-  from unnest(bundle_prices) as eligible(unit_price);
-  bundle_units := coalesce(array_length(bundle_prices, 1), 0);
-  if bundle_qty > 0 and bundle_units >= bundle_qty then
-    if bundle_price < 0 then raise exception 'Bundle price setting is invalid'; end if;
-    for bundle_group in 0..(bundle_units / bundle_qty - 1) loop
-      bundle_total := 0;
-      for bundle_index in 1..bundle_qty loop
-        bundle_total := bundle_total + bundle_prices[bundle_group * bundle_qty + bundle_index];
-      end loop;
-      bundle_discount := bundle_discount + greatest(0, bundle_total - bundle_price);
-    end loop;
-  end if;
+  offer_discount := least(
+    subtotal,
+    floor(eligible_units::numeric / offer_quantity) * offer_discount_per_group
+  );
 
   discount_code := nullif(upper(trim(coalesce(p_discount_code, ''))), '');
   if discount_code is not null then
@@ -423,14 +426,14 @@ begin
       and (max_redemptions is null or redemption_count < max_redemptions);
 
     if not found then raise exception 'Discount code is invalid or unavailable'; end if;
-    if subtotal - bundle_discount < discount.minimum_order then
+    if subtotal - offer_discount < discount.minimum_order then
       raise exception 'Order does not meet the discount minimum';
     end if;
 
     code_discount := least(
-      subtotal - bundle_discount,
+      subtotal - offer_discount,
       case discount.discount_type
-        when 'percent' then round((subtotal - bundle_discount) * discount.discount_value / 100, 2)
+        when 'percent' then round((subtotal - offer_discount) * discount.discount_value / 100, 2)
         else discount.discount_value
       end
     );
@@ -439,7 +442,7 @@ begin
   select price into shipping_cost
   from public.shipping_rates
   where id = p_governorate_id and is_active;
-  after_discounts := subtotal - bundle_discount - code_discount;
+  after_discounts := subtotal - offer_discount - code_discount;
   if free_shipping_from > 0 and after_discounts >= free_shipping_from then
     shipping_cost := 0;
   end if;
@@ -449,16 +452,16 @@ begin
     || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
   insert into public.orders (
     order_ref, customer_name, customer_phone, governorate_id, delivery_address,
-    subtotal, bundle_discount, code_discount, discount_code, shipping_cost, total
+    subtotal, offer_discount, code_discount, discount_code, shipping_cost, total
   ) values (
     order_ref, trim(p_customer_name), normalized_phone,
-    p_governorate_id, trim(p_delivery_address), subtotal, bundle_discount,
+    p_governorate_id, trim(p_delivery_address), subtotal, offer_discount,
     code_discount, discount_code, shipping_cost, total
   ) returning id into order_id;
 
   insert into public.order_items (
     order_id, product_id, product_name_ar, product_name_en, color_ar, color_en,
-    size, quantity, unit_price, bundle_eligible
+    size, quantity, unit_price
   )
   select
     order_id,
@@ -469,8 +472,7 @@ begin
     line ->> 'color_en',
     line ->> 'size',
     (line ->> 'quantity')::integer,
-    (line ->> 'unit_price')::numeric,
-    (line ->> 'bundle_eligible')::boolean
+    (line ->> 'unit_price')::numeric
   from jsonb_array_elements(lines) as entry(line);
 
   return jsonb_build_object(
@@ -479,7 +481,7 @@ begin
     'status', 'pending',
     'items', lines,
     'subtotal', subtotal,
-    'bundle_discount', bundle_discount,
+    'offer_discount', offer_discount,
     'code_discount', code_discount,
     'shipping_cost', shipping_cost,
     'total', total

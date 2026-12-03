@@ -1,14 +1,11 @@
 (() => {
   'use strict';
 
-  // رقم واتساب المتجر وعروض الباقات الثابتة.
+  // رقم واتساب المتجر.
   const WA_NUMBER = '201027339331';
-  // ---------- عرض الباقة (5 قطع) ----------
-  // أي 5 قطع من المنتجات اللي فيها bundle: true بتتحسب في السلة بسعر BUNDLE_PRICE تلقائي.
-  // BUNDLE_ORIGINAL_PRICE للعرض في كارت العروض فقط (السعر قبل الخصم).
-  const BUNDLE_QTY = 5;
-  const BUNDLE_PRICE = 1000;
-  const BUNDLE_ORIGINAL_PRICE = 1125;
+  // ---------- عرض المنتجات ----------
+  const OFFER_QUANTITY = 3;
+  const OFFER_DISCOUNT = 50;
   // ---------- المخزون ورقم الطلب والشحن ----------
   const LOW_STOCK_LIMIT = 3;        // لو المتبقي ≤ الرقم ده بتظهر شارة "آخر قطع"
   const ORDER_PREFIX = 'NJ';        // بداية رقم الطلب المرجعي (مثال: NJ-261202-K7QX)
@@ -69,12 +66,12 @@
       'zoom.title': 'صورة المنتج', 'zoom.close': 'إغلاق الصورة', 'zoom.previous': 'الصورة السابقة', 'zoom.next': 'الصورة التالية',
       'zoom.increase': 'تكبير الصورة', 'zoom.decrease': 'تصغير الصورة', 'zoom.reset': 'إعادة', 'zoom.help': 'استخدم + و− للتكبير، واسحب الصورة لتحريكها.', 'zoom.tap': 'اضغط على الصورة للتكبير',
       'gallery.count': 'الصورة {current} من {total}',
-      'promo.banner': 'عرض تجريبي: {qty} قطع بـ {price} جنيه بدل {original}', 'promo.cta': 'اكتشف العرض',
-      'promo.discount': 'خصم {percent}٪', 'promo.bundle': 'ضمن عرض الـ5 قطع',
+      'promo.banner': 'اشتري {qty} منتجات من أي قسم ووفر {discount} جنيه', 'promo.cta': 'اكتشف العرض',
+      'promo.discount': 'خصم {percent}٪',
       'product.specs': 'معلومات المنتج', 'related.title': 'منتجات قد تعجبك',
       'nav.home': 'الرئيسية', 'nav.products': 'المنتجات', 'nav.offers': 'العروض', 'nav.about': 'عني', 'nav.contact': 'التواصل', 'nav.profile': 'حسابي',
       'nav.delivery': 'التوصيل', 'nav.reviews': 'آراء',
-      'hero.title': 'أزياء عصرية بسعر', 'hero.lead': 'اختر منتجك واطلب مباشرة على واتساب. توصيل سريع داخل مصر.',
+      'hero.title': 'ملابس وإكسسوارات في مصر', 'hero.lead': 'استكشف منتجات نجمي ستور وعروضه التجريبية.',
       'cta.order': 'اطلب على واتساب', 'cta.offers': 'شاهد العروض', 'products.title': 'منتجاتنا',
       'products.sub': 'تفاصيل اللون والمقاس والسعر موضحة في كل منتج.',
       'products.search': 'ابحث عن منتج', 'products.search.placeholder': 'اكتب اسم اللون أو المنتج', 'products.filters': 'فلاتر المنتجات',
@@ -82,10 +79,10 @@
       'products.filter.size': 'المقاس المتاح', 'products.filter.allSizes': 'كل المقاسات',
       'products.filter.clear': 'مسح الفلاتر', 'products.filter.empty': 'لا توجد منتجات مطابقة لاختياراتك.',
       'card.details': 'التفاصيل', 'card.order': 'اطلب', 'offers.title': 'العروض',
-      'size.help': 'المقاسات قد تختلف من موديل لآخر؛ اسألنا قبل الطلب.',
-      'size.guide': 'اسأل عن المقاس على واتساب',
       'offers.one.title': 'قطعة واحدة', 'offers.one.note': 'السعر بيختلف حسب المنتج؛ راجع سعر المنتج اللي تختاره.', 'offers.one.cta': 'اختر منتجك',
-      'offers.five.title': 'عرض الـ5 قطع', 'offers.five.note': '5 قطع من منتجات العرض بـ {price} جنيه. وفّر {saving} جنيه (بيتحسب تلقائي في السلة).', 'offers.five.cta': 'اطلب العرض',
+      'offers.three.title': 'اشتري 3 قطع ووفر 50 جنيه',
+      'offers.three.note': 'خصم 50 جنيه على كل 3 منتجات من أي قسم، ويتكرر الخصم مع كل 3 قطع إضافية. يُحسب تلقائيًا في السلة.',
+      'offers.three.cta': 'اختر منتجاتك',
       'about.title': 'عن نجمي ستور', 'about.sub': 'نوفر ملابس بجودة عالية وأسعار مناسبة، ونتابع معك الطلب لحد ما يوصل.',
       'about.p1': 'منتجات أصلية 100%', 'about.p2': 'ضمان استرجاع الأموال', 'about.p3': 'توصيل سريع وآمن', 'about.p4': 'خدمة عملاء ممتازة',
       'delivery.title': 'التوصيل والاستبدال والاسترجاع',
@@ -109,9 +106,9 @@
       'cart.empty': 'سلتك فارغة الآن.', 'cart.added': 'تمت الإضافة إلى السلة.', 'cart.remove': 'إزالة',
       'cart.decrease': 'تقليل الكمية', 'cart.increase': 'زيادة الكمية', 'cart.item': 'قطعة', 'cart.color': 'اللون', 'cart.size': 'المقاس',
       'cart.each': 'سعر القطعة', 'cart.subtotal': 'المجموع',
-      'cart.bundle.title': 'قرّبت من عرض الـ5 قطع',
-      'cart.bundle.note': 'أضف {n} قطعة كمان من منتجات العرض واحصل على {qty} قطع بـ {price} جنيه بدل {original}.',
-      'cart.bundle.cta': 'شاهد العرض',
+      'cart.offer.title': 'خصم على كل 3 منتجات',
+      'cart.offer.note': 'أضف {n} قطعة أخرى لتحصل على خصم {discount} جنيه على كل 3 منتجات.',
+      'cart.offer.cta': 'شاهد العرض',
       checkout: 'اطلب عبر واتساب', 'checkout.empty': 'أضف منتجات إلى السلة أولاً.', 'checkout.sent': 'تم فتح واتساب لإرسال طلبك.',
       'profile.eyebrow': 'مساحتك الخاصة', 'profile.title': 'ملفي الشخصي', 'profile.note': 'بياناتك محفوظة على هذا الجهاز فقط.',
       'profile.back': 'العودة للتسوق', 'profile.favorites': 'المفضلة', 'profile.saved': 'محفوظة لوقت لاحق', 'profile.orders': 'الطلبات السابقة',
@@ -130,10 +127,8 @@
       'cust.required': 'من فضلك أكمل بيانات التوصيل (الاسم، الموبايل، المحافظة، العنوان).', 'cust.phone.invalid': 'رقم الموبايل غير صحيح.',
       'promo.label': 'كود الخصم', 'promo.apply': 'تطبيق', 'promo.applied': 'تم تطبيق الكود.', 'promo.invalid': 'الكود غير صحيح.',
       'promo.min': 'الكود بيشتغل لما يوصل الطلب {min} جنيه.', 'promo.removed': 'تم إلغاء الكود.',
-      'sum.subtotal': 'مجموع المنتجات', 'sum.bundle': 'خصم عرض الـ5 قطع', 'sum.code': 'خصم الكود', 'sum.shipping': 'الشحن', 'sum.free': 'مجاني', 'sum.chooseGov': 'اختر المحافظة',
+      'sum.subtotal': 'مجموع المنتجات', 'sum.offer': 'خصم عرض الـ3 منتجات', 'sum.code': 'خصم الكود', 'sum.shipping': 'الشحن', 'sum.free': 'مجاني', 'sum.chooseGov': 'اختر المحافظة',
       'order.ref': 'رقم الطلب',
-      msgSize: (n) => `أهلاً نجمي ستور، ممكن تساعدوني أختار المقاس المناسب لـ ${n}؟`,
-      msgOffer: (price) => `أهلاً نجمي ستور، عايز عرض الـ${BUNDLE_QTY} قطع بـ ${price} جنيه.\nالمنتجات والمقاسات: `,
       msgGeneral: 'أهلاً نجمي ستور، عندي استفسار.', langBtn: 'EN'
     },
     en: {
@@ -143,12 +138,12 @@
       'zoom.title': 'Product image', 'zoom.close': 'Close image', 'zoom.previous': 'Previous image', 'zoom.next': 'Next image',
       'zoom.increase': 'Zoom in', 'zoom.decrease': 'Zoom out', 'zoom.reset': 'Reset', 'zoom.help': 'Use + and − to zoom, then drag the image to pan.', 'zoom.tap': 'Tap image to zoom',
       'gallery.count': 'Image {current} of {total}',
-      'promo.banner': 'Demo offer: {qty} items for {price} EGP instead of {original}', 'promo.cta': 'Explore offer',
-      'promo.discount': '{percent}% off', 'promo.bundle': 'Included in the 5-item offer',
+      'promo.banner': 'Buy {qty} items from any category and save {discount} EGP', 'promo.cta': 'Explore offer',
+      'promo.discount': '{percent}% off',
       'product.specs': 'Product information', 'related.title': 'You may also like',
       'nav.home': 'Home', 'nav.products': 'Products', 'nav.offers': 'Offers', 'nav.about': 'About', 'nav.contact': 'Contact', 'nav.profile': 'Profile',
       'nav.delivery': 'Delivery', 'nav.reviews': 'Reviews',
-      'hero.title': 'Modern fashion for', 'hero.lead': 'Pick a product and order straight on WhatsApp. Fast delivery across Egypt.',
+      'hero.title': 'Clothing and accessories in Egypt', 'hero.lead': 'Explore Najmi Store products and demo offers.',
       'cta.order': 'Order on WhatsApp', 'cta.offers': 'See offers', 'products.title': 'Products',
       'products.sub': 'Each product shows its own colour, available sizes, and price.',
       'products.search': 'Search products', 'products.search.placeholder': 'Type a product or colour', 'products.filters': 'Product filters',
@@ -156,10 +151,10 @@
       'products.filter.size': 'Available size', 'products.filter.allSizes': 'All sizes',
       'products.filter.clear': 'Clear filters', 'products.filter.empty': 'No products match your filters.',
       'card.details': 'Details', 'card.order': 'Order', 'offers.title': 'Offers',
-      'size.help': 'Sizes may vary by style; ask us before ordering.',
-      'size.guide': 'Ask about sizing on WhatsApp',
       'offers.one.title': 'Single item', 'offers.one.note': 'Prices vary by product; check the price of the item you choose.', 'offers.one.cta': 'Pick a product',
-      'offers.five.title': '5-piece offer', 'offers.five.note': '5 offer items for {price} EGP. Save {saving} EGP (applied automatically in the cart).', 'offers.five.cta': 'Order the offer',
+      'offers.three.title': 'Buy 3 items and save 50 EGP',
+      'offers.three.note': 'Save 50 EGP for every 3 products from any category. The discount repeats for every additional 3 items and is applied automatically in the cart.',
+      'offers.three.cta': 'Choose your products',
       'about.title': 'About Najmi Store', 'about.sub': 'Quality clothing at fair prices, and we stay with you until the order arrives.',
       'about.p1': '100% authentic products', 'about.p2': 'Money-back guarantee', 'about.p3': 'Fast, safe delivery', 'about.p4': 'Excellent customer service',
       'delivery.title': 'Delivery, exchanges & returns',
@@ -183,9 +178,9 @@
       'cart.empty': 'Your cart is empty.', 'cart.added': 'Added to your cart.', 'cart.remove': 'Remove',
       'cart.decrease': 'Decrease quantity', 'cart.increase': 'Increase quantity', 'cart.item': 'items', 'cart.color': 'Color', 'cart.size': 'Size',
       'cart.each': 'Unit price', 'cart.subtotal': 'Subtotal',
-      'cart.bundle.title': 'Close to the 5-piece offer',
-      'cart.bundle.note': 'Add {n} more offer item(s) to get {qty} pieces for {price} EGP instead of {original}.',
-      'cart.bundle.cta': 'View the offer',
+      'cart.offer.title': 'Save on every 3 items',
+      'cart.offer.note': 'Add {n} more item(s) to get {discount} EGP off for every 3 products.',
+      'cart.offer.cta': 'View the offer',
       checkout: 'Order via WhatsApp', 'checkout.empty': 'Add products to your cart first.', 'checkout.sent': 'WhatsApp opened to send your order.',
       'profile.eyebrow': 'Your space', 'profile.title': 'My profile', 'profile.note': 'Your information is saved on this device only.',
       'profile.back': 'Back to shopping', 'profile.favorites': 'Favorites', 'profile.saved': 'Saved for later', 'profile.orders': 'Previous orders',
@@ -204,10 +199,8 @@
       'cust.required': 'Please complete your delivery details (name, mobile, governorate, address).', 'cust.phone.invalid': 'The mobile number looks invalid.',
       'promo.label': 'Discount code', 'promo.apply': 'Apply', 'promo.applied': 'Code applied.', 'promo.invalid': 'This code is not valid.',
       'promo.min': 'This code works for orders of {min} EGP or more.', 'promo.removed': 'Code removed.',
-      'sum.subtotal': 'Items total', 'sum.bundle': '5-piece offer discount', 'sum.code': 'Code discount', 'sum.shipping': 'Shipping', 'sum.free': 'Free', 'sum.chooseGov': 'Choose a governorate',
+      'sum.subtotal': 'Items total', 'sum.offer': '3-item offer discount', 'sum.code': 'Code discount', 'sum.shipping': 'Shipping', 'sum.free': 'Free', 'sum.chooseGov': 'Choose a governorate',
       'order.ref': 'Order no.',
-      msgSize: (n) => `Hi Najmi Store, can you help me choose the right size for the ${n}?`,
-      msgOffer: (price) => `Hi Najmi Store, I'd like the ${BUNDLE_QTY}-piece offer for ${price} EGP.\nProducts and sizes: `,
       msgGeneral: 'Hi Najmi Store, I have a question.', langBtn: 'AR'
     }
   };
@@ -220,7 +213,7 @@
   // • المنتجات الموجودة تجريبية (صور وهمية في assets/img/product-01.jpg ... product-06.jpg).
   //   لتبديل صورة: حط صورتك في نفس الفولدر بنفس اسم الملف (أو غيّر مسار img).
   //
-  // الخانات:
+  // الحقول:
   //   id            معرّف فريد بالإنجليزي بدون مسافات. لا تغيّره بعد النشر (السلة والمفضلة معتمدة عليه).
   //   category      القسم: لازم يكون مفتاح موجود في CATEGORIES فوق (trousers / jackets / accessories ...).
   //   group         (اختياري) المنتجات اللي ليها نفس group بتظهر كخيارات (ألوان) جوه نافذة التفاصيل.
@@ -237,7 +230,6 @@
   //                   بمقاسات:     stock: { M: 2, L: 0 }   (مقاس غير مذكور = غير محدود، 0 = نفد)
   //                   بدون مقاسات: stock: 5
   //                 لما يوصل ≤ LOW_STOCK_LIMIT بتظهر شارة "آخر قطع"، ولما يبقى 0 بتظهر "نفد".
-  //   bundle        (اختياري) true = المنتج داخل في عرض الـ5 قطع.
   //   name / blurb  الاسم / وصف قصير (عربي وإنجليزي).
   //   details       (اختياري) الخامة/التفاصيل. لو مش موجود بيستخدم DETAILS العام تحت.
   // ============================================================
@@ -253,7 +245,6 @@
       sizes: ['M', 'L', 'XL', 'XXL'],
       price: 225,
       originalPrice: 225,
-      bundle: true,
       name: { ar: 'بنطلون أسود', en: 'Black trouser' },
       blurb: { ar: 'شبابي عصري بخامة ممتازة ومقاسات متعددة.', en: 'Modern youth cut, excellent fabric, multiple sizes.' }
     },
@@ -269,7 +260,6 @@
       stock: { L: 2, XL: 8 },
       price: 225,
       originalPrice: 225,
-      bundle: true,
       name: { ar: 'بنطلون زيتي', en: 'Olive trouser' },
       blurb: { ar: 'مريح وأنيق لجميع المناسبات.', en: 'Comfortable and stylish for any occasion.' }
     },
@@ -547,7 +537,7 @@
     setImg($('#stage-img'), productImages(product)[0], name);
     $('#stage-name').textContent = name;
     $('#stage-zoom').setAttribute('aria-label', `${t('stage.zoom')}: ${name}`);
-    $('#hero-title').textContent = `${t('hero.title')} ${product.price} ${t('cur')}`;
+    $('#hero-title').textContent = t('hero.title');
     $('#hero-price').textContent = String(product.price);
     $('#hero-original-price').textContent = String(product.originalPrice);
     $('#hero-original-price').hidden = !hasDiscount(product);
@@ -570,6 +560,7 @@
   let zoomOffsetX = 0;
   let zoomOffsetY = 0;
   let zoomDrag = null;
+  const MIN_ZOOM = 0.25;
   const MAX_ZOOM = 4;
   const imageZoomDialog = $('#image-zoom-dialog');
   function clampZoomPan() {
@@ -589,7 +580,7 @@
     image.style.transform = `translate3d(${zoomOffsetX}px, ${zoomOffsetY}px, 0) scale(${zoomScale})`;
     image.style.cursor = zoomScale > 1 ? (zoomDrag ? 'grabbing' : 'grab') : 'zoom-in';
     $('#zoom-level').textContent = `${Math.round(zoomScale * 100)}%`;
-    $('#zoom-out').disabled = zoomScale <= 1;
+    $('#zoom-out').disabled = zoomScale <= MIN_ZOOM;
     $('#zoom-in').disabled = zoomScale >= MAX_ZOOM;
     $('#zoom-reset').disabled = zoomScale === 1 && zoomOffsetX === 0 && zoomOffsetY === 0;
   }
@@ -601,7 +592,7 @@
     updateZoomControls();
   }
   function changeZoom(step) {
-    zoomScale = Math.max(1, Math.min(MAX_ZOOM, zoomScale + step));
+    zoomScale = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoomScale + step));
     if (zoomScale === 1) {
       zoomOffsetX = 0;
       zoomOffsetY = 0;
@@ -630,8 +621,8 @@
     zoomIndex = (zoomIndex + step + images.length) % images.length;
     renderZoomImage();
   }
-  $('#zoom-in').addEventListener('click', () => changeZoom(0.5));
-  $('#zoom-out').addEventListener('click', () => changeZoom(-0.5));
+  $('#zoom-in').addEventListener('click', () => changeZoom(0.25));
+  $('#zoom-out').addEventListener('click', () => changeZoom(-0.25));
   $('#zoom-reset').addEventListener('click', resetZoom);
   $('#zoom-img').addEventListener('pointerdown', (event) => {
     if (zoomScale <= 1) return;
@@ -752,21 +743,11 @@
     $('#offer-one-price').textContent = String(cheapest.price);
     $('#offer-one-original-price').textContent = String(cheapest.originalPrice);
     $('#offer-one-original-price').hidden = !hasDiscount(cheapest);
-    $('#offer-five-price').textContent = String(BUNDLE_PRICE);
-    $('#offer-five-original-price').textContent = String(BUNDLE_ORIGINAL_PRICE);
-    const saving = BUNDLE_ORIGINAL_PRICE - BUNDLE_PRICE;
-    const bundleNote = (key) => t(key)
-      .replace('{price}', String(BUNDLE_PRICE))
-      .replace('{original}', String(BUNDLE_ORIGINAL_PRICE))
-      .replace('{saving}', String(saving));
-    $('#offers-five-note').textContent = bundleNote('offers.five.note');
+    $('#offer-three-discount').textContent = String(OFFER_DISCOUNT);
+    $('#offers-three-note').textContent = t('offers.three.note');
     $('#campaign-message').textContent = t('promo.banner')
-      .replace('{qty}', String(BUNDLE_QTY))
-      .replace('{price}', String(BUNDLE_PRICE))
-      .replace('{original}', String(BUNDLE_ORIGINAL_PRICE));
-  }
-  function updateSizeHelp(product) {
-    $('#dlg-size-help').href = waLink(I18N[lang].msgSize(productName(product)));
+      .replace('{qty}', String(OFFER_QUANTITY))
+      .replace('{discount}', String(OFFER_DISCOUNT));
   }
   $('#swatches').addEventListener('keydown', (event) => {
     const direction = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1 }[event.key];
@@ -848,7 +829,6 @@
         const percent = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
         promoBadges.push(t('promo.discount').replace('{percent}', String(percent)));
       }
-      if (product.bundle) promoBadges.push(t('promo.bundle'));
       card.innerHTML = `
         <div class="card-media">
           <button class="card-art noimg-host" type="button" aria-label="${name}"><img loading="lazy" alt="${name}" width="480" height="480"></button>
@@ -862,13 +842,7 @@
           <h3>${name}</h3><p>${product.blurb[lang]}</p>
           ${productColor(product) ? `<p class="card-color"><span>${t('select.color')}: </span><strong>${productColor(product)}</strong></p>` : ''}
           <p class="card-price"><strong>${product.price}</strong> ${t('cur')} <s ${hasDiscount(product) ? '' : 'hidden'}>${product.originalPrice}</s></p>
-          ${sized ? `<div class="card-size-heading">
-            <label class="card-size-label" for="size-${product.id}">${t('select.size')}</label>
-            <span class="size-links">
-              <a class="size-guide-link" target="_blank" rel="noopener" href="${waLink(I18N[lang].msgSize(name))}">${t('size.guide')}</a>
-            </span>
-          </div>
-          <p class="size-help">${t('size.help')}</p>
+          ${sized ? `<label class="visually-hidden" for="size-${product.id}">${t('select.size')}</label>
           <select class="card-size" id="size-${product.id}" data-size="${product.id}" required>${sizeOptions('', product)}</select>` : ''}
           <div class="card-qty">
             <span class="card-qty-label">${t('qty.label')}</span>
@@ -987,7 +961,6 @@
     sizeSelect.required = sized;
     sizeSelect.hidden = !sized;
     $('#dlg-size-label').hidden = !sized;
-    $('.size-guidance', dlg).hidden = !sized;
     // خيارات اللون: المنتجات اللي ليها نفس group بس. لو منتج لوحده بيختفي الاختيار.
     const variants = PRODUCTS.filter((variant) => groupOf(variant) === groupOf(product));
     const colorSelect = $('#dlg-color');
@@ -1006,7 +979,6 @@
     stockNote.hidden = !(isSoldOut(product) || isLowStock(product));
     stockNote.textContent = isSoldOut(product) ? t('stock.out') : t('stock.low');
     $('#dlg-add').disabled = isSoldOut(product);
-    updateSizeHelp(product);
     syncFavoriteButton($('#dlg-favorite'), product.id);
     syncSavedButton($('#dlg-save'), product.id);
     if (!dlg.open) {
@@ -1286,32 +1258,23 @@
     });
   }
   // إجمالي السلة يعتمد على السعر المحفوظ لكل منتج وقت إضافته.
-  // حساب السلة: مجموع المنتجات ← خصم عرض الـ5 قطع ← كود الخصم ← الشحن حسب المحافظة.
+  // حساب السلة: مجموع المنتجات ← خصم كل 3 منتجات ← كود الخصم ← الشحن حسب المحافظة.
   function pricing() {
     const subtotal = cart.reduce((total, item) => total + itemPrice(item) * item.quantity, 0);
-    const units = [];
-    cart.forEach((item) => {
-      const product = productFor(item.productId);
-      if (product && product.bundle) for (let index = 0; index < item.quantity; index += 1) units.push(itemPrice(item));
-    });
-    units.sort((a, b) => b - a);
-    const bundleCount = Math.floor(units.length / BUNDLE_QTY);
-    let bundleDiscount = 0;
-    for (let group = 0; group < bundleCount; group += 1) {
-      const groupTotal = units.slice(group * BUNDLE_QTY, (group + 1) * BUNDLE_QTY).reduce((a, b) => a + b, 0);
-      bundleDiscount += Math.max(0, groupTotal - BUNDLE_PRICE);
-    }
-    const afterBundle = subtotal - bundleDiscount;
+    const units = cart.reduce((count, item) => count + item.quantity, 0);
+    const offerCount = Math.floor(units / OFFER_QUANTITY);
+    const offerDiscount = Math.min(subtotal, offerCount * OFFER_DISCOUNT);
+    const afterOffer = subtotal - offerDiscount;
     const promo = promoCode ? findCode(promoCode) : null;
     let codeDiscount = 0;
-    if (promo && afterBundle >= (promo.minOrder || 0)) {
-      codeDiscount = Math.min(afterBundle, promo.type === 'percent' ? Math.round(afterBundle * promo.value / 100) : promo.value);
+    if (promo && afterOffer >= (promo.minOrder || 0)) {
+      codeDiscount = Math.min(afterOffer, promo.type === 'percent' ? Math.round(afterOffer * promo.value / 100) : promo.value);
     }
-    const afterDiscounts = afterBundle - codeDiscount;
+    const afterDiscounts = afterOffer - codeDiscount;
     const governorate = DEMO_SHIPPING_RATES.find((item) => item.id === customer.governorate) || null;
     let shipping = governorate ? governorate.price : 0;
     if (governorate && FREE_SHIPPING_FROM > 0 && afterDiscounts >= FREE_SHIPPING_FROM) shipping = 0;
-    return { subtotal, bundleCount, bundleDiscount, codeDiscount, governorate, shipping, eligible: units.length, total: afterDiscounts + shipping };
+    return { subtotal, offerCount, offerDiscount, codeDiscount, governorate, shipping, eligible: units, total: afterDiscounts + shipping };
   }
   function cartTotal() { return pricing().total; }
   // تفاصيل الإجمالي داخل السلة + تلميح العرض + حالة كود الخصم.
@@ -1330,18 +1293,16 @@
       box.appendChild(line);
     };
     addRow(t('sum.subtotal'), `${details.subtotal} ${t('cur')}`);
-    if (details.bundleDiscount > 0) addRow(`${t('sum.bundle')}${details.bundleCount > 1 ? ` ×${details.bundleCount}` : ''}`, `−${details.bundleDiscount} ${t('cur')}`, 'sum-discount');
+    if (details.offerDiscount > 0) addRow(`${t('sum.offer')}${details.offerCount > 1 ? ` ×${details.offerCount}` : ''}`, `−${details.offerDiscount} ${t('cur')}`, 'sum-discount');
     if (details.codeDiscount > 0) addRow(`${t('sum.code')} (${promoCode})`, `−${details.codeDiscount} ${t('cur')}`, 'sum-discount');
     addRow(t('sum.shipping'), details.governorate ? (details.shipping === 0 ? t('sum.free') : `${details.shipping} ${t('cur')}`) : t('sum.chooseGov'));
-    const hint = $('#cart-bundle');
-    const remainder = details.eligible % BUNDLE_QTY;
+    const hint = $('#cart-offer');
+    const remainder = details.eligible % OFFER_QUANTITY;
     hint.hidden = details.eligible === 0 || remainder === 0;
     if (!hint.hidden) {
-      $('#cart-bundle-note').textContent = t('cart.bundle.note')
-        .replace('{n}', String(BUNDLE_QTY - remainder))
-        .replace('{qty}', String(BUNDLE_QTY))
-        .replace('{price}', String(BUNDLE_PRICE))
-        .replace('{original}', String(BUNDLE_ORIGINAL_PRICE));
+      $('#cart-offer-note').textContent = t('cart.offer.note')
+        .replace('{n}', String(OFFER_QUANTITY - remainder))
+        .replace('{discount}', String(OFFER_DISCOUNT));
     }
     const status = $('#promo-status');
     const promo = promoCode ? findCode(promoCode) : null;
@@ -1405,7 +1366,7 @@
       return `• ${parts.join(' | ')}`;
     });
     const summary = [`${t('sum.subtotal')}: ${details.subtotal} ${t('cur')}`];
-    if (details.bundleDiscount > 0) summary.push(`${t('sum.bundle')}: −${details.bundleDiscount} ${t('cur')}`);
+    if (details.offerDiscount > 0) summary.push(`${t('sum.offer')}: −${details.offerDiscount} ${t('cur')}`);
     if (details.codeDiscount > 0) summary.push(`${t('sum.code')} (${promoCode}): −${details.codeDiscount} ${t('cur')}`);
     summary.push(`${t('sum.shipping')} (${details.governorate[lang]}): ${details.shipping === 0 ? t('sum.free') : `${details.shipping} ${t('cur')}`}`);
     summary.push(`${ar ? 'الإجمالي المطلوب' : 'Total due'}: ${details.total} ${t('cur')}`);
@@ -1506,7 +1467,6 @@
     $('#dlg-size').innerHTML = sizeOptions($('#dlg-size').value, activeProduct);
     renderProductFilters();
     renderShippingRates();
-    $('#offer-order').href = waLink(I18N[lang].msgOffer(BUNDLE_PRICE));
     $('#contact-wa').href = waLink(I18N[lang].msgGeneral);
     renderHero();
     renderOfferPrices();
@@ -1565,7 +1525,7 @@
   $('#cart-clear').addEventListener('click', () => { cart = []; persist('najmi.cart', cart); renderShoppingData(); });
   $('#cart-checkout').addEventListener('click', checkout);
   $('#profile-checkout').addEventListener('click', checkout);
-  $('#cart-bundle-link').addEventListener('click', () => $('#cart-dialog').close());
+  $('#cart-offer-link').addEventListener('click', () => $('#cart-dialog').close());
   $('#product-search').addEventListener('input', applyProductFilters);
   $('#filter-category').addEventListener('change', applyProductFilters);
   $('#filter-color').addEventListener('change', applyProductFilters);

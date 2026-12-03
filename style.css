@@ -367,7 +367,6 @@ body { min-height: 100vh; background-image: radial-gradient(ellipse at 10% 0%, c
 .favorite-toggle.is-favorite { color: #e34f70; }
 @keyframes heart-pop { 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
 .card-body { padding: clamp(16px, 2vw, 22px); }
-.card-size-label { margin-top: 6px; font-size: .9rem; font-weight: 600; }
 .card-size { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; }
 .card-actions { gap: 8px; }
 .card-actions .btn { flex: 1 1 30%; }
@@ -1005,7 +1004,6 @@ body {
 }
 #products .card-price strong { font-size: 1.55rem; }
 #products .card-price s { margin-inline-start: auto; font-size: .88rem; opacity: .62; }
-#products .card-size-label { margin-top: 4px; }
 #products .card-size { min-height: 46px; border-radius: 14px; }
 #products .card-actions {
   display: grid;
@@ -1203,13 +1201,9 @@ body {
   outline: 3px solid color-mix(in srgb, var(--brand) 14%, transparent);
 }
 .product-tools .btn { min-height: 46px; white-space: nowrap; }
-.size-help { color: var(--muted); font-size: .82rem !important; line-height: 1.45 !important; }
 .card-color { display: flex; align-items: baseline; gap: 5px; font-size: .86rem !important; }
 .card-color span { color: var(--muted); }
 .card-color strong { color: var(--ink); }
-.card-size-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.size-guide-link { color: var(--brand); font-size: .82rem; font-weight: 600; text-decoration: none; text-underline-offset: 3px; }
-.size-guide-link:hover { text-decoration: underline; }
 #products-empty { margin-top: 24px; }
 .delivery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 22px); }
 .delivery-card {
@@ -1266,7 +1260,7 @@ body {
 .review-stars { color: #d59217; letter-spacing: .12em; font-size: 1.1rem; }
 .review-card blockquote { margin: 0; font-weight: 600; line-height: 1.65; }
 .review-author { margin-top: auto; color: var(--muted); font-size: .82rem; }
-.cart-bundle {
+.cart-offer {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1277,13 +1271,10 @@ body {
   border-radius: 18px;
   background: linear-gradient(110deg, color-mix(in srgb, var(--brand) 9%, var(--surface)), var(--surface));
 }
-.cart-bundle[hidden] { display: none; }
-.cart-bundle h3 { font-size: 1rem; }
-.cart-bundle p { margin-top: 3px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
-.cart-bundle .btn { flex: none; min-height: 42px; }
-.size-guidance { display: grid; gap: 4px; margin-top: 10px; }
-.size-guidance p { color: var(--muted); font-size: .88rem; }
-.size-guidance a { width: fit-content; color: var(--brand); font-weight: 600; text-underline-offset: 3px; }
+.cart-offer[hidden] { display: none; }
+.cart-offer h3 { font-size: 1rem; }
+.cart-offer p { margin-top: 3px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.cart-offer .btn { flex: none; min-height: 42px; }
 @media (max-width: 760px) {
   .product-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .product-search { grid-column: 1 / -1; }
@@ -1297,12 +1288,12 @@ body {
   .product-tools label { font-size: .8rem; }
   .product-tools input, .product-tools select { height: 44px; padding-inline: 9px; font-size: .9rem; }
   .product-tools .btn { min-height: 44px; padding-inline: 10px; font-size: .86rem; }
-  .cart-bundle { align-items: stretch; flex-direction: column; }
-  .cart-bundle .btn { width: 100%; }
+  .cart-offer { align-items: stretch; flex-direction: column; }
+  .cart-offer .btn { width: 100%; }
   .review-card { min-height: 0; }
 }
 
-/* ============ متجر عام: مخزون، مشاركة، كمية، جدول مقاسات، بيانات توصيل، كود خصم ============ */
+/* ============ متجر عام: مخزون، مشاركة، كميات، مقاسات، بيانات توصيل، أكواد خصم ============ */
 .stock-badge {
   position: absolute; z-index: 1; bottom: 14px; inset-inline-start: 14px;
   padding: 5px 12px; border-radius: 999px; border: 1px solid #f0d28a;
@@ -1318,8 +1309,6 @@ body {
 }
 .card-share svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .card-share:hover { transform: scale(1.1); }
-.size-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 12px; }
-button.size-guide-link { padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
 .card-qty { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
 .card-qty-label { font-size: .9rem; font-weight: 600; }
 .dlg-body .stock-note { color: #8a5a00; font-weight: 600; }
@@ -1351,8 +1340,6 @@ button.size-guide-link { padding: 0; border: 0; background: none; font-family: i
 .order-ref { display: block; margin-top: 4px; font-size: .9rem; direction: ltr; text-align: start; }
 
 @media (max-width: 480px) { .field-grid { grid-template-columns: 1fr; } }
-.card-size-heading { flex-wrap: wrap; }
-.size-links { flex-basis: 100%; justify-content: flex-start; }
 
 .campaign-banner {
   display: flex;
