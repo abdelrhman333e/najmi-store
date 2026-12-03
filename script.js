@@ -102,6 +102,7 @@
       'reviews.three.name': 'رأي تجريبي 3 — ليس عميلًا حقيقيًا',
       'contact.title': 'تواصل معنا', 'contact.sub': 'أسرع طريقة هي واتساب. نرد عليك بالمقاسات والتوصيل.',
       'contact.wa': 'راسلنا على واتساب', 'contact.call': 'اتصال مباشر', 'footer.rights': 'جميع الحقوق محفوظة.',
+      'visitor.label': 'عدد الزيارات', 'visitor.loading': 'جارٍ التحميل...', 'visitor.error': 'غير متاح',
       'cart.title': 'السلة', 'cart.total': 'الإجمالي', 'cart.clear': 'إفراغ السلة', 'cart.add': 'أضف للسلة',
       'cart.empty': 'سلتك فارغة الآن.', 'cart.added': 'تمت الإضافة إلى السلة.', 'cart.remove': 'إزالة',
       'cart.decrease': 'تقليل الكمية', 'cart.increase': 'زيادة الكمية', 'cart.item': 'قطعة', 'cart.color': 'اللون', 'cart.size': 'المقاس',
@@ -174,6 +175,7 @@
       'reviews.three.name': 'Demo sample 3 — not a real customer',
       'contact.title': 'Contact us', 'contact.sub': 'WhatsApp is the fastest way. We reply with sizes and delivery.',
       'contact.wa': 'Message us on WhatsApp', 'contact.call': 'Call us', 'footer.rights': 'All rights reserved.',
+      'visitor.label': 'Visits', 'visitor.loading': 'Loading...', 'visitor.error': 'Unavailable',
       'cart.title': 'Shopping cart', 'cart.total': 'Total', 'cart.clear': 'Clear cart', 'cart.add': 'Add to cart',
       'cart.empty': 'Your cart is empty.', 'cart.added': 'Added to your cart.', 'cart.remove': 'Remove',
       'cart.decrease': 'Decrease quantity', 'cart.increase': 'Increase quantity', 'cart.item': 'items', 'cart.color': 'Color', 'cart.size': 'Size',
@@ -369,6 +371,8 @@
   // إعدادات الواجهة المحفوظة في جهاز العميل.
   let lang = storage.get('lang') === 'en' ? 'en' : 'ar';
   let theme = storage.get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  let visitorCountValue = null;
+  let visitorCountFailed = false;
   let current = 0;
   let activeProduct = PRODUCTS[0];
   // نقل عناصر السلة القديمة إلى سعر المنتج الحالي مع حفظ سعر كل قطعة داخل العنصر.
@@ -397,6 +401,50 @@
   } catch (error) { console.warn('Could not read saved customer details.', error); }
   const t = (key) => I18N[lang][key];
   const waLink = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+  function renderVisitorCount() {
+    const counter = $('#visitor-count');
+    if (!counter) return;
+    counter.textContent = Number.isSafeInteger(visitorCountValue)
+      ? visitorCountValue.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US')
+      : t(visitorCountFailed ? 'visitor.error' : 'visitor.loading');
+  }
+  async function loadVisitorCount() {
+    let countedThisSession = false;
+    try {
+      countedThisSession = sessionStorage.getItem('najmi.visitor-counted') === '1';
+    } catch (error) {
+      console.warn('Could not read the visitor counter session state.', error);
+    }
+
+    try {
+      const response = await fetch('/api/visitor-count', {
+        method: countedThisSession ? 'GET' : 'POST',
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+        credentials: 'same-origin'
+      });
+      if (!response.ok) throw new Error(`Visitor counter returned HTTP ${response.status}.`);
+      const result = await response.json();
+      if (!result || !Number.isSafeInteger(result.total) || result.total < 0) {
+        throw new TypeError('Visitor counter returned an invalid total.');
+      }
+
+      visitorCountValue = result.total;
+      visitorCountFailed = false;
+      renderVisitorCount();
+      if (!countedThisSession) {
+        try {
+          sessionStorage.setItem('najmi.visitor-counted', '1');
+        } catch (error) {
+          console.warn('Could not save the visitor counter session state.', error);
+        }
+      }
+    } catch (error) {
+      visitorCountFailed = true;
+      renderVisitorCount();
+      console.error('Could not load the visitor counter.', error);
+    }
+  }
   const productFor = (id) => PRODUCTS.find((product) => product.id === id);
   const productName = (product) => product.name[lang];
   const productColor = (product) => (product.color ? product.color[lang] : '');
@@ -1471,6 +1519,7 @@
     renderHero();
     renderOfferPrices();
     renderGrid();
+    renderVisitorCount();
     if (dlg.open) openDialog(activeProduct);
     if (imageZoomDialog.open) renderZoomImage();
     renderShoppingData();
@@ -1611,6 +1660,7 @@
   buildSwatches();
   applyTheme();
   applyLang();
+  loadVisitorCount();
   initReveal();
   if (location.hash === '#profile') showProfile(true);
   // رابط مشاركة المنتج (?product=id) بيفتح تفاصيله مباشرة.

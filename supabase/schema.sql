@@ -61,6 +61,16 @@ create table if not exists public.store_settings (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.site_visitor_counter (
+  id smallint primary key default 1 check (id = 1),
+  total bigint not null default 0 check (total >= 0),
+  updated_at timestamptz not null default now()
+);
+
+insert into public.site_visitor_counter (id, total)
+values (1, 0)
+on conflict (id) do nothing;
+
 insert into public.store_settings (key, value)
 values
   ('offer_quantity', '3'::jsonb),
@@ -133,6 +143,7 @@ alter table public.product_inventory enable row level security;
 alter table public.shipping_rates enable row level security;
 alter table public.discount_codes enable row level security;
 alter table public.store_settings enable row level security;
+alter table public.site_visitor_counter enable row level security;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 
@@ -158,7 +169,8 @@ create policy "Public can read active shipping rates"
   using (is_active);
 
 revoke all on public.products, public.product_inventory, public.shipping_rates,
-  public.discount_codes, public.store_settings, public.orders, public.order_items from anon, authenticated;
+  public.discount_codes, public.store_settings, public.site_visitor_counter,
+  public.orders, public.order_items from anon, authenticated;
 grant select on public.products, public.product_inventory, public.shipping_rates
   to anon, authenticated;
 
@@ -492,6 +504,47 @@ $$;
 revoke all on function public.create_pending_order(text, text, text, text, jsonb, text) from public;
 grant execute on function public.create_pending_order(text, text, text, text, jsonb, text)
   to anon, authenticated;
+
+create or replace function public.read_site_visitor_count()
+returns bigint
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select total
+  from public.site_visitor_counter
+  where id = 1;
+$$;
+
+create or replace function public.increment_site_visitor_count()
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  new_total bigint;
+begin
+  update public.site_visitor_counter
+  set total = total + 1,
+      updated_at = pg_catalog.now()
+  where id = 1
+  returning total into new_total;
+
+  if new_total is null then
+    raise exception 'Visitor counter row is missing';
+  end if;
+
+  return new_total;
+end;
+$$;
+
+revoke all on function public.read_site_visitor_count() from public, anon, authenticated;
+revoke all on function public.increment_site_visitor_count() from public, anon, authenticated;
+grant execute on function public.read_site_visitor_count() to service_role;
+grant execute on function public.increment_site_visitor_count() to service_role;
+
 revoke all on function public.apply_order_inventory_change() from public;
 
 commit;
