@@ -61,10 +61,25 @@
   // المحافظات اللي التوصيل متاح فيها حاليًا. أي محافظة تانية بتظهر لها رسالة "غير متوفر وسيتم توفيره قريبًا"
   // ومينفعش يتبعت طلب ليها. لما التوصيل يتوفر في محافظة جديدة ضيف الـ id بتاعها هنا (من القايمة اللي فوق).
   const DELIVERY_AVAILABLE = ['cairo', 'giza'];
+  const ACCENT_COLORS = {
+    blue: { light: '#1f4bff', dark: '#5b83ff' },
+    purple: { light: '#6941c6', dark: '#9a75ff' },
+    green: { light: '#087f5b', dark: '#37c99a' },
+    orange: { light: '#bd4b0d', dark: '#ff845c' },
+    pink: { light: '#bd245a', dark: '#ff69a3' }
+  };
+  const FONT_OPTIONS = ['default', 'cairo', 'noto', 'tajawal', 'dubai'];
   const isDeliverable = (governorate) => Boolean(governorate) && DELIVERY_AVAILABLE.includes(governorate.id);
   const I18N = {
     ar: {
       skip: 'تخطي إلى المنتجات', brand: 'نجمي ستور', cur: 'جنيه', close: 'إغلاق',
+      'appearance.title': 'المظهر', 'appearance.theme': 'السمة',
+      'appearance.light': 'فاتح', 'appearance.dark': 'داكن',
+      'appearance.primary': 'اللون الأساسي', 'appearance.font': 'الخط',
+      'appearance.font.default': 'الافتراضي',
+      'appearance.color.blue': 'أزرق', 'appearance.color.purple': 'بنفسجي',
+      'appearance.color.green': 'أخضر', 'appearance.color.orange': 'برتقالي',
+      'appearance.color.pink': 'وردي',
       'demo.notice': 'تنبيه: الموقع ده تجريبي للعرض فقط. المنتجات والأسعار وبيانات التوصيل غير حقيقية. من فضلك ما تبعتش طلب شراء.',
       'stage.previous': 'المنتج السابق', 'stage.next': 'المنتج التالي', 'stage.zoom': 'تكبير صورة المنتج',
       'zoom.title': 'صورة المنتج', 'zoom.close': 'إغلاق الصورة', 'zoom.previous': 'الصورة السابقة', 'zoom.next': 'الصورة التالية',
@@ -123,7 +138,7 @@
       'save.added': 'تم الحفظ لوقت لاحق.', 'save.removed': 'تمت الإزالة من المحفوظات.', 'save.move': 'أضف إلى السلة',
       'profile.orders.empty': 'لا توجد طلبات سابقة بعد.', 'profile.empty': 'لا توجد عناصر هنا بعد.', 'order.date': 'التاريخ', 'order.remove': 'إزالة هذا الطلب',
       'select.color': 'اللون', 'select.size': 'المقاس', 'size.choose': 'اختر المقاس', 'aria.cart': 'فتح سلة التسوق', 'size.required': 'اختر المقاس أولاً.',
-      aria: { swatches: 'اختر اللون', lang: 'Switch to English', theme: 'تبديل الوضع', menu: 'القائمة' },
+      aria: { swatches: 'اختر اللون', lang: 'Switch to English', appearance: 'تخصيص المظهر', menu: 'القائمة' },
       'products.filter.category': 'القسم', 'products.filter.allCategories': 'كل الأقسام',
       'delivery.cost': 'تكلفة التوصيل',
       'delivery.unavailable': 'التوصيل غير متوفر في هذه المحافظة حاليًا، وسيتم توفيره قريبًا.', 'sum.unavailable': 'غير متوفر حاليًا',
@@ -139,6 +154,13 @@
     },
     en: {
       skip: 'Skip to products', brand: 'Najmi Store', cur: 'EGP', close: 'Close',
+      'appearance.title': 'Appearance', 'appearance.theme': 'Theme',
+      'appearance.light': 'Light', 'appearance.dark': 'Dark',
+      'appearance.primary': 'Primary color', 'appearance.font': 'Font',
+      'appearance.font.default': 'Default',
+      'appearance.color.blue': 'Blue', 'appearance.color.purple': 'Purple',
+      'appearance.color.green': 'Green', 'appearance.color.orange': 'Orange',
+      'appearance.color.pink': 'Pink',
       'demo.notice': 'Demo notice: This site is for display only. Products, prices, and delivery details are fictional. Please do not place an order.',
       'stage.previous': 'Previous product', 'stage.next': 'Next product', 'stage.zoom': 'Zoom product image',
       'zoom.title': 'Product image', 'zoom.close': 'Close image', 'zoom.previous': 'Previous image', 'zoom.next': 'Next image',
@@ -197,7 +219,7 @@
       'save.added': 'Saved for later.', 'save.removed': 'Removed from saved items.', 'save.move': 'Move to cart',
       'profile.orders.empty': 'No previous orders yet.', 'profile.empty': 'Nothing here yet.', 'order.date': 'Date', 'order.remove': 'Remove this order',
       'select.color': 'Color', 'select.size': 'Size', 'size.choose': 'Choose a size', 'aria.cart': 'Open shopping cart', 'size.required': 'Choose a size first.',
-      aria: { swatches: 'Choose a colour', lang: 'Switch to Arabic', theme: 'Toggle theme', menu: 'Menu' },
+      aria: { swatches: 'Choose a colour', lang: 'Switch to Arabic', appearance: 'Customize appearance', menu: 'Menu' },
       'products.filter.category': 'Category', 'products.filter.allCategories': 'All categories',
       'delivery.cost': 'Delivery cost',
       'delivery.unavailable': 'Delivery is not available in this governorate yet. It will be available soon.', 'sum.unavailable': 'Not available yet',
@@ -376,7 +398,14 @@
   };
   // إعدادات الواجهة المحفوظة في جهاز العميل.
   let lang = storage.get('lang') === 'en' ? 'en' : 'ar';
-  let theme = storage.get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const savedTheme = storage.get('theme');
+  let theme = savedTheme === 'light' || savedTheme === 'dark'
+    ? savedTheme
+    : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const savedAccent = storage.get('accent');
+  let accent = Object.prototype.hasOwnProperty.call(ACCENT_COLORS, savedAccent) ? savedAccent : 'blue';
+  const savedFont = storage.get('font');
+  let font = FONT_OPTIONS.includes(savedFont) ? savedFont : 'default';
   let visitorCountValue = null;
   let visitorCountFailed = false;
   let current = 0;
@@ -1514,7 +1543,8 @@
     const aria = I18N[lang].aria;
     $('#lang').textContent = I18N[lang].langBtn;
     $('#lang').setAttribute('aria-label', aria.lang);
-    $('#theme').setAttribute('aria-label', aria.theme);
+    $('#appearance-open').setAttribute('aria-label', aria.appearance);
+    $('#appearance-close').setAttribute('aria-label', t('close'));
     $('#menu').setAttribute('aria-label', aria.menu);
     $('#profile-link').setAttribute('aria-label', lang === 'ar' ? 'الملف الشخصي' : 'Profile');
     $('#dlg-close').setAttribute('aria-label', t('close'));
@@ -1536,6 +1566,7 @@
     $('#dlg-photo-next').setAttribute('aria-label', t('zoom.next'));
     $('#swatches').setAttribute('aria-label', aria.swatches);
     $('#nav').setAttribute('aria-label', lang === 'ar' ? 'القائمة الرئيسية' : 'Main navigation');
+    $('.appearance-colors').setAttribute('aria-label', t('appearance.primary'));
     $('#dlg-size').innerHTML = sizeOptions($('#dlg-size').value, activeProduct);
     renderProductFilters();
     renderShippingRates();
@@ -1544,24 +1575,61 @@
     renderOfferPrices();
     renderGrid();
     renderVisitorCount();
+    updateAppearanceControls();
     if (dlg.open) openDialog(activeProduct);
     if (imageZoomDialog.open) renderZoomImage();
     renderShoppingData();
   }
   function applyTheme() {
     root.dataset.theme = theme;
+    root.style.setProperty('--brand', ACCENT_COLORS[accent][theme]);
     const meta = $('meta[name="theme-color"]');
-    if (meta) meta.content = theme === 'dark' ? '#0B1220' : '#1F4BFF';
+    if (meta) meta.content = ACCENT_COLORS[accent][theme];
+  }
+  function applyFont() {
+    if (font === 'default') root.removeAttribute('data-font');
+    else root.dataset.font = font;
+  }
+  function updateAppearanceControls() {
+    $('#appearance-font').value = font;
+    $$('[data-theme-choice]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
+    });
+    $$('[data-accent-choice]').forEach((button) => {
+      const color = button.dataset.accentChoice;
+      button.setAttribute('aria-pressed', String(color === accent));
+      button.setAttribute('aria-label', t(`appearance.color.${color}`));
+      button.title = t(`appearance.color.${color}`);
+    });
   }
   $('#lang').addEventListener('click', () => {
     lang = lang === 'ar' ? 'en' : 'ar';
     storage.set('lang', lang);
     applyLang();
   });
-  $('#theme').addEventListener('click', () => {
-    theme = theme === 'dark' ? 'light' : 'dark';
+  const appearanceDialog = $('#appearance-dialog');
+  $('#appearance-open').addEventListener('click', () => appearanceDialog.showModal());
+  $('#appearance-close').addEventListener('click', () => appearanceDialog.close());
+  appearanceDialog.addEventListener('click', (event) => {
+    if (event.target === appearanceDialog) appearanceDialog.close();
+  });
+  $$('[data-theme-choice]').forEach((button) => button.addEventListener('click', () => {
+    theme = button.dataset.themeChoice;
     storage.set('theme', theme);
     applyTheme();
+    updateAppearanceControls();
+  }));
+  $$('[data-accent-choice]').forEach((button) => button.addEventListener('click', () => {
+    accent = button.dataset.accentChoice;
+    storage.set('accent', accent);
+    applyTheme();
+    updateAppearanceControls();
+  }));
+  $('#appearance-font').addEventListener('change', (event) => {
+    font = FONT_OPTIONS.includes(event.target.value) ? event.target.value : 'default';
+    storage.set('font', font);
+    applyFont();
+    updateAppearanceControls();
   });
   const header = $('#header');
   const menuBtn = $('#menu');
@@ -1683,6 +1751,7 @@
   $('#promo-input').value = promoCode;
   buildSwatches();
   applyTheme();
+  applyFont();
   applyLang();
   loadVisitorCount();
   initReveal();
