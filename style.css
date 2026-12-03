@@ -1655,7 +1655,7 @@ html[dir="rtl"] .scroll-progress { transform-origin: 100% 50%; }
 .site-header nav a:hover::after, .site-header .nav a:hover::after { transform: scaleX(1); }
 
 .to-top {
-  position: fixed; z-index: 90; inset-block-end: 22px; inset-inline-end: 22px; width: 46px; height: 46px; display: grid; place-items: center;
+  position: fixed; z-index: 90; inset-block-end: 22px; inset-inline-start: 22px; width: 46px; height: 46px; display: grid; place-items: center;
   border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); cursor: pointer; box-shadow: var(--shadow-soft);
   opacity: 0; transform: translateY(16px) scale(.8); pointer-events: none; transition: opacity .3s ease, transform .3s cubic-bezier(.2, .8, .2, 1), background-color .2s ease;
 }
@@ -1742,3 +1742,11 @@ html[dir="ltr"].motion-on .block-head h2::after { transform-origin: left; }
   .hero-copy h1 { -webkit-text-fill-color: currentColor; background: none; }
   .to-top, .card, .offer { transition: none; }
 }
+
+/* رسالة "التوصيل غير متوفر" */
+.delivery-note, #shipping-result.is-unavailable {
+  padding: 10px 14px; border: 1px solid color-mix(in srgb, #cc7a00 34%, var(--line)); border-radius: 12px;
+  background: color-mix(in srgb, #ffca65 22%, var(--surface)); color: color-mix(in srgb, #815000 88%, var(--ink)); font-weight: 600; font-size: .92rem;
+}
+:root[data-theme="dark"] .delivery-note, :root[data-theme="dark"] #shipping-result.is-unavailable { border-color: color-mix(in srgb, #ffca65 40%, var(--line)); background: color-mix(in srgb, #6d4b14 35%, var(--surface)); color: #ffe2a8; }
+.delivery-note[hidden] { display: none; }

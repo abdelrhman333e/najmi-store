@@ -58,6 +58,10 @@
     { id: 'new-valley', ar: 'الوادي الجديد', en: 'New Valley', price: 110 },
     { id: 'matrouh', ar: 'مطروح', en: 'Matrouh', price: 105 }
   ];
+  // المحافظات اللي التوصيل متاح فيها حاليًا. أي محافظة تانية بتظهر لها رسالة "غير متوفر وسيتم توفيره قريبًا"
+  // ومينفعش يتبعت طلب ليها. لما التوصيل يتوفر في محافظة جديدة ضيف الـ id بتاعها هنا (من القايمة اللي فوق).
+  const DELIVERY_AVAILABLE = ['cairo', 'giza'];
+  const isDeliverable = (governorate) => Boolean(governorate) && DELIVERY_AVAILABLE.includes(governorate.id);
   const I18N = {
     ar: {
       skip: 'تخطي إلى المنتجات', brand: 'نجمي ستور', cur: 'جنيه', close: 'إغلاق',
@@ -122,6 +126,7 @@
       aria: { swatches: 'اختر اللون', lang: 'Switch to English', theme: 'تبديل الوضع', menu: 'القائمة' },
       'products.filter.category': 'القسم', 'products.filter.allCategories': 'كل الأقسام',
       'delivery.cost': 'تكلفة التوصيل',
+      'delivery.unavailable': 'التوصيل غير متوفر في هذه المحافظة حاليًا، وسيتم توفيره قريبًا.', 'sum.unavailable': 'غير متوفر حاليًا',
       'qty.label': 'الكمية', 'stock.low': 'آخر قطع', 'stock.out': 'نفد', 'stock.limit': 'الكمية المتاحة من هذا المنتج محدودة.',
       'share': 'مشاركة', 'share.copied': 'تم نسخ رابط المنتج.',
       'cust.title': 'بيانات التوصيل', 'cust.name': 'الاسم', 'cust.phone': 'رقم الموبايل', 'cust.governorate': 'المحافظة', 'cust.address': 'العنوان بالتفصيل',
@@ -195,6 +200,7 @@
       aria: { swatches: 'Choose a colour', lang: 'Switch to Arabic', theme: 'Toggle theme', menu: 'Menu' },
       'products.filter.category': 'Category', 'products.filter.allCategories': 'All categories',
       'delivery.cost': 'Delivery cost',
+      'delivery.unavailable': 'Delivery is not available in this governorate yet. It will be available soon.', 'sum.unavailable': 'Not available yet',
       'qty.label': 'Quantity', 'stock.low': 'Last few left', 'stock.out': 'Sold out', 'stock.limit': 'Only a limited quantity of this item is available.',
       'share': 'Share', 'share.copied': 'Product link copied.',
       'cust.title': 'Delivery details', 'cust.name': 'Name', 'cust.phone': 'Mobile number', 'cust.governorate': 'Governorate', 'cust.address': 'Full address',
@@ -780,10 +786,14 @@
     const governorate = DEMO_SHIPPING_RATES.find((item) => item.id === $('#shipping-governorate').value);
     const result = $('#shipping-result');
     if (!governorate) {
+      result.classList.remove('is-unavailable');
       result.textContent = '';
       return;
     }
-    result.textContent = `${t('delivery.cost')}: ${governorate.price} ${t('cur')}`;
+    result.classList.toggle('is-unavailable', !isDeliverable(governorate));
+    result.textContent = isDeliverable(governorate)
+      ? `${t('delivery.cost')}: ${governorate.price} ${t('cur')}`
+      : t('delivery.unavailable');
   }
   // عرض أقل سعر منتج في بطاقة العرض الفردي لأن أسعار المنتجات قابلة للاختلاف.
   function renderOfferPrices() {
@@ -1343,7 +1353,14 @@
     addRow(t('sum.subtotal'), `${details.subtotal} ${t('cur')}`);
     if (details.offerDiscount > 0) addRow(`${t('sum.offer')}${details.offerCount > 1 ? ` ×${details.offerCount}` : ''}`, `−${details.offerDiscount} ${t('cur')}`, 'sum-discount');
     if (details.codeDiscount > 0) addRow(`${t('sum.code')} (${promoCode})`, `−${details.codeDiscount} ${t('cur')}`, 'sum-discount');
-    addRow(t('sum.shipping'), details.governorate ? (details.shipping === 0 ? t('sum.free') : `${details.shipping} ${t('cur')}`) : t('sum.chooseGov'));
+    addRow(t('sum.shipping'), details.governorate
+      ? (!isDeliverable(details.governorate) ? t('sum.unavailable') : (details.shipping === 0 ? t('sum.free') : `${details.shipping} ${t('cur')}`))
+      : t('sum.chooseGov'));
+    // رسالة تحت قايمة المحافظة في السلة لو التوصيل مش متاح فيها.
+    const deliveryNote = $('#cust-delivery-note');
+    const blocked = Boolean(details.governorate) && !isDeliverable(details.governorate);
+    deliveryNote.hidden = !blocked;
+    deliveryNote.textContent = blocked ? t('delivery.unavailable') : '';
     const hint = $('#cart-offer');
     const remainder = details.eligible % OFFER_QUANTITY;
     hint.hidden = details.eligible === 0 || remainder === 0;
@@ -1444,6 +1461,13 @@
       openCartDialog();
       $(missing[1]).focus();
       notify(t('cust.required'));
+      return false;
+    }
+    const chosen = DEMO_SHIPPING_RATES.find((item) => item.id === customer.governorate);
+    if (!isDeliverable(chosen)) {
+      openCartDialog();
+      $('#cust-governorate').focus();
+      notify(t('delivery.unavailable'));
       return false;
     }
     const digits = toLatinDigits(customer.phone).replace(/\D/g, '');
