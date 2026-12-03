@@ -32,10 +32,28 @@ module.exports = async function visitorCountHandler(request, response) {
     return sendJson(response, 503, { error: 'Visitor counter is not configured.' });
   }
 
+  let projectUrl;
+  try {
+    projectUrl = new URL(supabaseUrl);
+  } catch {
+    console.error('Visitor counter has an invalid Supabase project URL.');
+    return sendJson(response, 503, { error: 'Visitor counter configuration is invalid.' });
+  }
+  if (
+    projectUrl.protocol !== 'https:'
+    || !projectUrl.hostname.endsWith('.supabase.co')
+    || (projectUrl.pathname !== '/' && projectUrl.pathname !== '')
+    || projectUrl.search
+    || projectUrl.hash
+  ) {
+    console.error('Visitor counter has an invalid Supabase project URL.');
+    return sendJson(response, 503, { error: 'Visitor counter configuration is invalid.' });
+  }
+
   const rpcName = request.method === 'POST'
     ? 'increment_site_visitor_count'
     : 'read_site_visitor_count';
-  const endpoint = `${supabaseUrl.replace(/\/+$/, '')}/rest/v1/rpc/${rpcName}`;
+  const endpoint = `${projectUrl.origin}/rest/v1/rpc/${rpcName}`;
 
   try {
     const upstream = await fetch(endpoint, {
@@ -48,8 +66,7 @@ module.exports = async function visitorCountHandler(request, response) {
     });
 
     if (!upstream.ok) {
-      const details = await upstream.text();
-      console.error(`Supabase visitor counter failed (${upstream.status}): ${details.slice(0, 300)}`);
+      console.error(`Supabase visitor counter failed with HTTP ${upstream.status}.`);
       return sendJson(response, 502, { error: 'Visitor counter service failed.' });
     }
 
@@ -61,7 +78,10 @@ module.exports = async function visitorCountHandler(request, response) {
 
     return sendJson(response, 200, { total });
   } catch (error) {
-    console.error('Could not reach the visitor counter service.', error);
+    const errorCode = error && error.cause && typeof error.cause.code === 'string'
+      ? error.cause.code
+      : 'unknown';
+    console.error(`Could not reach the visitor counter service (${errorCode}).`);
     return sendJson(response, 502, { error: 'Visitor counter service is unavailable.' });
   }
 };
