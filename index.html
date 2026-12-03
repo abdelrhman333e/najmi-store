@@ -4,6 +4,7 @@
   <meta name="google-site-verification" content="Nh4RG45OPDbJhY5Rw7-udltBmRw07C_RHi5GieJqdH4" />
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preload" as="image" href="assets/img/product-01.webp" fetchpriority="high">
   <title>ملابس وإكسسوارات في مصر | نجمي ستور</title>
   <meta name="description" content="استكشف الملابس والإكسسوارات والعروض في نجمي ستور. الموقع تجريبي؛ المنتجات والأسعار وبيانات التوصيل غير حقيقية ولا تُقبل طلبات شراء فعلية.">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -34,7 +35,8 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -87,7 +89,7 @@
     <section class="hero" id="top">
       <div class="hero-copy">
         <h1 id="hero-title" data-i18n="hero.title">ملابس وإكسسوارات في مصر</h1>
-        <p class="lead" data-i18n="hero.lead">اختر منتجك واطلب مباشرة على واتساب. توصيل سريع داخل مصر.</p>
+        <p class="lead" data-i18n="hero.lead">استكشف منتجات نجمي ستور وعروضه التجريبية.</p>
         <p class="price-line">
           <strong id="hero-price">225</strong>
           <span data-i18n="cur">جنيه</span>
@@ -106,7 +108,7 @@
         <p class="stage-name" id="stage-name" aria-live="polite"></p>
         <div class="stage-art noimg-host">
           <button id="stage-zoom" class="stage-zoom" type="button" aria-label="تكبير صورة المنتج">
-            <img id="stage-img" alt="" width="640" height="640">
+            <img id="stage-img" alt="" width="640" height="640" fetchpriority="high" decoding="async">
             <span class="photo-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span data-i18n="zoom.tap">اضغط على الصورة للتكبير</span></span>
           </button>
           <button id="stage-prev" class="stage-arrow stage-arrow-prev" type="button" aria-label="المنتج السابق" title="المنتج السابق">

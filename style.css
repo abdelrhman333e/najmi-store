@@ -812,6 +812,9 @@ body {
   .reveal { transition: none; }
   .card.reveal:nth-child(n), .offer.reveal, .points li.reveal { transition-delay: 0s; }
 }
+@media (max-width: 760px) {
+  .bar, .brand-mark, .hero-copy > *, .stage, .stage::before, .stage-art img { animation: none; }
+}
 
 /* High-impact storefront hero */
 .hero {

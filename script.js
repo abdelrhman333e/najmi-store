@@ -210,7 +210,7 @@
   // ------------------------------------------------------------
   // • انسخ أي كتلة { ... } من القايمة تحت والصقها بعدها (ولا تنسى الفاصلة ,) وغيّر القيم.
   // • كل منتج مستقل تمامًا: مقاساته وسعره ومخزونه وصورته.
-  // • المنتجات الموجودة تجريبية (صور وهمية في assets/img/product-01.jpg ... product-06.jpg).
+  // • المنتجات الموجودة تجريبية (صور وهمية في assets/img/product-01.webp ... product-06.webp).
   //   لتبديل صورة: حط صورتك في نفس الفولدر بنفس اسم الملف (أو غيّر مسار img).
   //
   // الحقول:
@@ -238,8 +238,8 @@
       id: 'trouser-black',                      // منتج تجريبي
       category: 'trousers',
       group: 'trouser',
-      img: 'assets/img/product-01.jpg',
-      images: ['assets/img/black.png'],
+      img: 'assets/img/product-01.webp',
+      images: ['assets/img/black.webp'],
       tint: '#2b2f36',
       color: { ar: 'أسود', en: 'Black' },
       sizes: ['M', 'L', 'XL', 'XXL'],
@@ -252,8 +252,8 @@
       id: 'trouser-olive',                      // منتج تجريبي (فيه مخزون قليل لتجربة الشارة)
       category: 'trousers',
       group: 'trouser',
-      img: 'assets/img/product-02.jpg',
-      images: ['assets/img/olive.png'],
+      img: 'assets/img/product-02.webp',
+      images: ['assets/img/olive.webp'],
       tint: '#6f7342',
       color: { ar: 'زيتي', en: 'Olive' },
       sizes: ['M', 'L', 'XL', 'XXL'],
@@ -267,7 +267,7 @@
       id: 'jacket-black',                       // منتج تجريبي (فيه خصم)
       category: 'jackets',
       group: 'jacket',
-      img: 'assets/img/product-03.jpg',
+      img: 'assets/img/product-03.webp',
       tint: '#1c1f26',
       color: { ar: 'أسود', en: 'Black' },
       sizes: ['M', 'L', 'XL', 'XXL'],
@@ -281,7 +281,7 @@
       id: 'jacket-navy',                        // منتج تجريبي (مقاس M نفد)
       category: 'jackets',
       group: 'jacket',
-      img: 'assets/img/product-04.jpg',
+      img: 'assets/img/product-04.webp',
       tint: '#2d3f66',
       color: { ar: 'كحلي', en: 'Navy' },
       sizes: ['M', 'L', 'XL', 'XXL'],
@@ -295,7 +295,7 @@
     {
       id: 'cap-beige',                          // منتج تجريبي بدون مقاس (إكسسوار)
       category: 'accessories',
-      img: 'assets/img/product-05.jpg',
+      img: 'assets/img/product-05.webp',
       tint: '#c9b8a0',
       color: { ar: 'بيج', en: 'Beige' },
       sizes: [],
@@ -309,7 +309,7 @@
     {
       id: 'wallet-brown',                       // منتج تجريبي بدون مقاس (إكسسوار)
       category: 'accessories',
-      img: 'assets/img/product-06.jpg',
+      img: 'assets/img/product-06.webp',
       tint: '#7a5a3c',
       color: { ar: 'بني', en: 'Brown' },
       sizes: [],
